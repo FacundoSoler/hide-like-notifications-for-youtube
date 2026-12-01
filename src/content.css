@@ -1,0 +1,13 @@
+/*
+ * Primary rule (pure CSS, language-independent):
+ * Like notifications use an icon avatar (div#avatar.icon-avatar) holding the
+ * thumbs-up SVG. Reply/comment notifications use the commenter's picture
+ * (yt-img-shadow#avatar) instead, so they never match.
+ *
+ * Second selector: elements tagged by content.js (text-based fallback in case
+ * YouTube ever changes the thumbs-up icon path).
+ */
+ytd-notification-renderer:has(#avatar.icon-avatar path[d^="M9.221 1.795"]),
+ytd-notification-renderer[data-hide-like-notif] {
+  display: none !important;
+}

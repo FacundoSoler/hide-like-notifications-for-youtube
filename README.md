@@ -1,0 +1,96 @@
+# Hide Like Notifications for YouTube
+
+A small Chrome extension that hides the **"You got N likes"** notifications on YouTube and leaves them out of the number on the notification bell.
+
+Notifications that actually matter, such as **replies to your comments**, **new comments**, and uploads from channels you follow, stay exactly where they were.
+
+> Not affiliated with, endorsed by, or connected to YouTube or Google in any way. "YouTube" is a trademark of Google LLC and is used here only to describe what this extension works with.
+
+---
+
+## What it does
+
+- **Removes like notifications from the bell menu.** Any notification YouTube marks as a "like" notification is removed before the list is shown. This works in any YouTube language.
+- **Corrects the bell number.** The red badge only counts notifications that are *not* likes. If you have 12 new notifications and 10 of them are likes, the badge shows 2.
+
+That's all. There's no settings page, no popup, no account, and no tracking.
+
+## What it does NOT do
+
+- **It doesn't collect anything.** No analytics, no telemetry, no usage stats.
+- **It doesn't send your data anywhere.** The extension has no server. Nothing is sent to the developer or to any third party.
+- **It doesn't touch videos, ads, playback, comments, or your account settings.**
+- **It doesn't read your passwords, cookies, history, or other sites.** It only runs on `www.youtube.com`.
+- **It doesn't ask for any special Chrome permissions.** Check `manifest.json`: there's no `permissions` entry. It doesn't use `tabs`, `storage`, `cookies`, `webRequest`, or anything similar.
+
+## How it works (for the curious)
+
+Everything happens inside your own browser, on youtube.com, using data YouTube already sends to your browser.
+
+1. **Hiding the notifications.** When YouTube loads your notification list, each notification includes a field that identifies its type. Like notifications are marked `"iconType": "LIKE"`. The extension removes those entries from the list before YouTube displays it. A small CSS rule hides them as a backup in case YouTube changes its data format.
+
+2. **Fixing the bell number.** YouTube asks its server for the bell count, and the server only returns a number, not which notifications it's counting. To work out how many of those are not likes, the extension:
+   - remembers **the time you last opened the bell**, stored in your browser's `localStorage` for youtube.com.
+   - when YouTube reports new notifications, it loads your notification list **from youtube.com**, the same request YouTube makes when you click the bell, and counts the non-like notifications sent since that time.
+   - replaces the number before YouTube displays it.
+
+The only network requests the extension makes go to `youtube.com` itself, using your existing YouTube session, exactly like the YouTube page does. No other domains are contacted.
+
+### What gets stored
+
+Two values in youtube.com's `localStorage`, on your computer only:
+
+| Key | What it is |
+| --- | --- |
+| `yt-hln:lastOpenedUs` | The time you last opened the notification bell |
+| `yt-hln:count` | The last bell number the extension calculated |
+
+You can delete them at any time by clearing site data for youtube.com.
+
+## Installation
+
+The extension isn't on the Chrome Web Store (yet), so you install it manually:
+
+1. Download the latest `.zip` from the **Releases** page of this repository and unzip it.
+2. Open `chrome://extensions` in Chrome.
+3. Turn on **Developer mode** (top right corner).
+4. Click **Load unpacked** and select the unzipped `yt-hide-like-notifications` folder.
+5. Reload any open YouTube tabs.
+
+**Updating:** download the new release, replace the old folder, then click the reload icon on the extension's card in `chrome://extensions`.
+
+**Uninstalling:** click **Remove** on the extension's card in `chrome://extensions`.
+
+## Known limitations
+
+- **It may affect your notification "seen" status on other devices.** To calculate the bell number, the extension loads your notification list in the background. YouTube may treat that as you having opened the bell, so the badge on your phone or other devices could clear without you opening it there.
+- **Opening the bell on another device isn't detected.** If you check your notifications on your phone, the desktop badge may keep showing the old number until you open the bell on desktop once.
+- **The bell number may not update while a page stays open** if YouTube changes the badge without asking its server for a new count. Reloading the page fixes it.
+- **YouTube changes its site often.** If YouTube changes how notifications work, the extension may stop working until it's updated. If anything goes wrong, YouTube's original notifications and bell number come through unchanged. The extension never blocks or breaks the page.
+- **Desktop Chrome only** (`www.youtube.com`). Not the YouTube mobile site or apps.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `manifest.json` | Extension definition (Manifest V3). Runs only on `https://www.youtube.com/*`. |
+| `page.js` | Removes like notifications from YouTube's notification data and corrects the bell count. |
+| `content.js` | Backup: tags like notifications on the page in case YouTube's data format changes. |
+| `content.css` | Backup: hides tagged like notifications. |
+
+The whole extension is a few hundred lines of plain JavaScript with no dependencies and no build step. You're encouraged to read it before installing.
+
+## Troubleshooting
+
+Open DevTools on YouTube (`F12` → **Console**) and filter by `[YT-HLN]`. The extension logs each step, for example:
+
+```
+[YT-HLN] bell: YouTube says 12, showing 2
+[YT-HLN] removed 8 like notification(s) from the list
+```
+
+When opening an issue, please include those lines.
+
+## Disclaimer
+
+This is an independent hobby project, provided **as is**, without warranty of any kind. It modifies how YouTube's notifications are displayed in your own browser. Use it at your own discretion.
