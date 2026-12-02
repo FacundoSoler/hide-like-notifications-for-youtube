@@ -17,6 +17,9 @@ CLAUDE.local.md
 # The maintainer's own log of prompts (local only)
 AI-PROMPTING-HISTORY.md
 
+# Claude Code's temporary working copies of the repo
+.claude/worktrees/
+
 # OS files
 .DS_Store
 Thumbs.db
