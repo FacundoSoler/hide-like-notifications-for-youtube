@@ -1,0 +1,149 @@
+# Decisions
+
+A log of the important choices made for Hide Like Notifications for YouTube, and why they were made.
+
+**How to maintain it:**
+- Add each new decision at the bottom with the next number.
+- Keep each entry short: the decision, the reason, and the alternatives that were considered.
+- If a decision came from a write-up, add a **Reference:** line linking to it: an artifact, a design page, a chat or a PR. Mark private links as "(private)".
+- Never rewrite or delete an old entry. When a decision changes, add a new entry that says `Supersedes D-NNN`, and change the old entry's status to `Superseded by D-NNN`.
+
+---
+
+## D-001 · Shared agent instructions live in AGENTS.md
+**Date:** 2026-12-01 · **Status:** Accepted
+**Decision:** AGENTS.md is the single source of truth for every coding agent. CLAUDE.md starts with `@AGENTS.md` and holds only Claude Code–specific notes. `.github/copilot-instructions.md` mirrors the Code style section.
+**Why:**
+- One file serves Claude, Copilot, Codex and others.
+- Claude Code reads AGENTS.md only through the import.
+- The structure and the stack-independent rules come from the maintainer's DriveCrawl repo.
+
+## D-002 · Like notifications are detected by `iconType: "LIKE"`
+**Date:** 2026-11-30 · **Status:** Accepted
+**Decision:**
+- `page.js` removes every notification whose `notificationRenderer.icon.iconType` is `"LIKE"` from the `/youtubei/v1/browse` response, before YouTube renders the list.
+- Backups: `content.css` hides notifications whose avatar is the thumbs-up icon, and `content.js` tags them by their English "You got … like(s)" text.
+
+**Why:**
+- The maintainer found the field in a HAR capture. Every like notification has it, and replies have no `icon` field at all.
+- It doesn't depend on YouTube's language.
+- Removing items from the data, not only hiding them on the page, stops the list from looking short when most items are likes.
+
+**Alternatives:** CSS and text checks only (v1). The text check works only in English, and the list looked short.
+**Reference:** [planning chat](https://claude.ai/chat/c1158081-aae7-437e-8416-ada00eac8169) (private).
+
+## D-003 · The bell count is recomputed from notification timestamps
+**Date:** 2026-11-30 · **Status:** Accepted
+**Decision:**
+- `page.js` rewrites the `notification/get_unseen_count` response. When YouTube's count is above 0, it fetches the notification list in the background and counts the non-LIKE notifications sent since the bell was last opened.
+- The last-opened time is saved when the user opens the bell. On first run, the N most recent notifications count as unseen, where N is YouTube's own count.
+
+**Why:**
+- `get_unseen_count` returns only a number, not which notifications it counts.
+- The list isn't in chronological order, so "the newest N items" doesn't work.
+- `notificationId` is the time the notification was sent, in microseconds, so items can be compared by time.
+- Other filters, such as the Firefox add-on "yt notif no likey", couldn't change the bell number, so this is the extension's main selling point.
+
+**Alternatives:** hide the bell number completely (the badge for replies would be lost too).
+**Trade-off:** loading the list most likely marks notifications as seen on YouTube's side, so the user's phone bell can clear. The README documents this.
+**Reference:** [planning chat](https://claude.ai/chat/c1158081-aae7-437e-8416-ada00eac8169) (private).
+
+## D-004 · The extension fails open
+**Date:** 2026-11-30 · **Status:** Accepted
+**Decision:** If anything fails, YouTube's original response passes through unchanged, and errors go to the console so users can report them.
+**Why:** in the maintainer's words (roadmap): "High priority is not blocking standard Youtube operation / usage , then outputting errors to the console so users can potentially report any errors".
+
+## D-005 · Release on GitHub and Reddit; the Chrome Web Store waits for traction
+**Date:** 2026-11-30 · **Status:** Accepted
+**Decision:**
+- The extension ships as a zip on GitHub Releases, installed with "Load unpacked".
+- It's announced in one or more Reddit posts, which say it may come to the Chrome Web Store later if it gets enough traction.
+
+**Why:**
+- Since August 2026, Chrome Web Store publisher accounts get two extension slots by default. One is in use, and the other is planned for the maintainer's EPEC extension.
+- Requests for more slots are judged on engagement with already-published extensions, which don't have public users yet.
+- The posts test interest before committing to the Web Store review and a slot.
+
+**Alternatives:** an unlisted Web Store item (the limit counts unlisted items too); a private item (only named testers or a company domain).
+**Reference:** [planning chat](https://claude.ai/chat/c1158081-aae7-437e-8416-ada00eac8169) (private).
+
+## D-006 · The extension lives in `src/`; repo files stay at the root
+**Date:** 2026-11-30 · **Status:** Accepted
+**Decision:** The extension files are in `src/`. README, LICENSE, `.gitignore` and `docs/` (screenshots for the README, not shipped) are at the root.
+**Why:** only `src/` gets loaded or zipped, so repo files never ship with the extension. There's no build step, so one folder is enough.
+**Alternatives:** extension files at the root (README, LICENSE and `.github/` would be loaded and zipped with it); naming the folder `extension/`.
+
+## D-007 · MIT license
+**Date:** 2026-12-01 · **Status:** Accepted
+**Decision:** The project is licensed under MIT.
+**Why:** recommended in the planning chat as the usual choice for a small project. People can use, modify and share the code freely, as long as they keep the copyright notice.
+**Alternatives:** GPL-3.0, which requires modified versions to stay open source.
+
+## D-008 · HAR captures, signing keys and zips are never committed
+**Date:** 2026-11-30 · **Status:** Accepted
+**Decision:** `.gitignore` excludes `*.har`, `*.pem` and `*.zip`. Release zips go on GitHub Releases.
+**Why:**
+- HAR captures contain session data: visitor IDs, the IP address and possibly cookies. The repo is public.
+- Chrome's "Pack extension" creates a private `.pem` key. Anyone holding it could publish updates as the maintainer.
+
+## D-009 · The planned popup ships with the likes filter off
+**Date:** 2026-11-30 · **Status:** Accepted
+**Decision:** When the popup UI is added (roadmap step 5), "Hide LIKES notifications" is disabled by default.
+**Why:** in the maintainer's words, "so users know where the option is and they can turn it on then. This also complies a bit more with Youtube's default behavior (it's 'friendlier' with Youtube themselves)."
+
+## D-010 · The roadmap is tracked in GitHub Issues
+**Date:** 2026-12-01 · **Status:** Accepted
+**Decision:**
+- The maintainer's roadmap is committed word for word as `docs/ROADMAP.md` and never edited.
+- Each step becomes one issue, with the maintainer's text as its body, under a release milestone and on a GitHub Project board.
+- PRs and commits reference the issue (`Closes #N`), and decisions made while working on an issue are noted on it.
+
+**Why:** the plan sits next to the code that carried it out, so the maintainer's thought process stays visible, for example to a recruiter. In the maintainer's words, "I wouldn't change a word because it's all me here".
+**Alternatives:** Trello (no link to the code); Jira (built for teams, overkill for one person).
+**Reference:** [planning chat](https://claude.ai/chat/c1158081-aae7-437e-8416-ada00eac8169) (private).
+
+## D-011 · Console logging stays on
+**Date:** 2026-12-01 · **Status:** Accepted
+**Decision:** `DEBUG` in `page.js` stays `true`, so users see the `[YT-HLN]` console lines.
+**Why:** the README's troubleshooting section asks users to include those lines when they open an issue.
+**Alternatives:** ship quiet (`DEBUG = false`) and rewrite the troubleshooting section.
+
+## D-012 · Unit tests use Vitest
+**Date:** 2026-12-01 · **Status:** Accepted
+**Decision:** The test stack is Vitest. Every bug fix ships with tests covering the bug and its edge cases, in the same commit.
+**Why:** the maintainer's choice.
+**Alternatives:** Node's built-in test runner (`node:test`), Jest.
+**Note:** not set up yet. Setting it up needs dev dependencies and pure logic extracted from `page.js`, so it's its own task, agreed with the maintainer first.
+
+## D-013 · Agents open PRs; merged branches clean themselves up
+**Date:** 2026-12-01 · **Status:** Accepted
+**Decision:**
+- Agents branch from the latest `main`, push, and open the PR themselves (`gh pr create`) with a short description.
+- The maintainer reviews and merges. Agents never merge.
+- GitHub's "Automatically delete head branches" and local `fetch.prune` remove merged branches.
+- At the start of each task, agents delete the local branches they created once merged: the GitHub branch is gone and `origin/main` contains it. They never delete the maintainer's current branch or branches they didn't create.
+
+**Why:** the Pull requests tab becomes the single to-do list, and merged work cleans itself up. Carried over from the maintainer's DriveCrawl repo.
+
+## D-014 · Local-only features live on `local/*` branches
+**Date:** 2026-12-01 · **Status:** Accepted · Exception to D-013
+**Decision:**
+- A feature the maintainer wants only on their own machine goes on a `local/<name>` branch. It has no upstream, is never pushed and gets no PR.
+- An unversioned `.git/hooks/pre-push` hook refuses any push of a `local/*` branch.
+
+**Why:** `branch.<name>.pushRemote = no_push` only stops a plain `git push`. Tools that name the remote, such as GitHub Desktop's "Publish branch", get past it. The hook blocks every path. Carried over from DriveCrawl.
+
+## D-015 · Agents free every finished branch
+**Date:** 2026-12-01 · **Status:** Accepted · Extends D-014
+**Decision:** Before reporting, an agent detaches its worktree (`git switch --detach`) from every branch it hands back, pushed or `local/*`.
+**Why:** Git checks a branch out in only one folder. A branch left checked out in an agent's worktree stops the maintainer from switching to it and testing it. Carried over from DriveCrawl.
+
+## D-016 · Minimal changes; the maintainer decides on architecture
+**Date:** 2026-12-01 · **Status:** Accepted
+**Decision:**
+- Code follows SOLID, DRY and general Clean Code practice.
+- "No code is the best code": first look for a solution without code, then make the smallest change that works.
+- No over-engineering and no code for future problems, except architectural choices already known to pay off in the medium to long term.
+- Agents always consult the maintainer before an architectural change or a new pattern.
+
+**Why:** a compact, simple codebase is easier to maintain, and architecture shapes everything after it, so it stays the maintainer's call. Carried over from DriveCrawl, where these rules were adopted on the same date.
