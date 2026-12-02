@@ -86,7 +86,9 @@
 
   function bellCountWithNothingUnseen() {
     // Our own background fetch can reset YouTube's counter, so keep showing the number we last computed.
-    if (store.getLocalStorageEntryByKey(KEY_LAST_BELL_OPENED_US) !== null) return store.getLocalStorageEntryByKey(KEY_BELL_COUNT) ?? 0;
+    if (store.getLocalStorageEntryByKey(KEY_LAST_BELL_OPENED_US) !== null) {
+      return store.getLocalStorageEntryByKey(KEY_BELL_COUNT) ?? 0;
+    }
 
     // First run and YouTube says everything is seen: start tracking from now.
     store.setLocalStorageEntry(KEY_LAST_BELL_OPENED_US, nowInMicroseconds());

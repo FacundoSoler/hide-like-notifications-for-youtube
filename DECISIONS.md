@@ -190,3 +190,8 @@ A log of the important choices made for Hide Like Notifications for YouTube, and
 **Date:** 2026-12-01 · **Status:** Accepted
 **Decision:** `AI-PROMPTING-HISTORY.md` at the repo root collects the maintainer's prompts, word for word, whenever they ask. It's gitignored and stays local.
 **Why:** it records how the maintainer approaches refactoring and day-to-day decisions, to show a recruiter.
+
+## D-022 · Long guard clauses go back to block form
+**Date:** 2026-12-02 · **Status:** Accepted · Refines D-020
+**Decision:** A guard clause whose only line is a `return` stays on one line only while that line is short. Over ~120 characters, it uses the normal block form.
+**Why:** in the maintainer's words, "longer lines require separate lines".
