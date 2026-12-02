@@ -14,21 +14,13 @@ Use this file only for Claude Code–specific workflow.
   fetch can mark their notifications as seen on every device.
 - Never read, copy or commit the maintainer's HAR captures into anything that leaves their machine.
   They contain session data (visitor IDs, IP, possibly cookies).
-- Git: work in a worktree, branch off the latest `main`, push, then open the PR with `gh pr create`.
-  Never merge. End the report with a table of open PRs and the suggested merge order.
-- Branches created in a worktree also appear in the maintainer's local repo and stay there after the worktree
-  is removed. At the start of each task, run `git fetch --prune`, then delete the local branches you created.
-  Only delete a branch whose upstream is `[gone]` and which `git merge-base --is-ancestor <branch> origin/main` confirms is merged.
-  Never delete the branch the maintainer has checked out, or a branch you didn't create.
-- Hand back **every** branch you finish, pushed or local-only (D-014, D-015), so the maintainer can test it from their
-  normal folder:
-  1. Commit (and push, unless it's `local/*`), then run `git switch --detach` in the worktree.
-     Git checks a branch out in only one folder, so this frees it. Do this before writing the final report.
-  2. Tell the maintainer to switch their normal folder to the branch, then reload the extension in `chrome://extensions`.
-     In GitHub Desktop they must select the *main* worktree first, then the branch, or the switch lands in your worktree instead.
-  - A worktree-isolated session can't run git against the main checkout, and neither can `!` commands the maintainer
-    types into it. Never hand them `git -C "<main repo>"` commands from inside a worktree.
-- Local-only branches (`local/<name>`, see AGENTS.md):
-  - Never call `ExitWorktree` with `remove` on a local-only branch. It deletes the branch, which exists nowhere else.
-  - If `.git/hooks/pre-push` is missing, tell the maintainer before committing. A worktree session can't write `.git/hooks`.
+- Git (D-017): fetch, branch off the latest `main`, push, open the PR with `gh pr create`. Never merge.
+  After the maintainer approves or rejects it, clean up the remote and local branch (see AGENTS.md).
+- Worktrees, hooks and other git plumbing are yours to handle. Don't hand the maintainer git setup steps
+  or explain them unless asked.
+  - If you work in a worktree, run `git switch --detach` there before reporting (D-015), so the maintainer
+    can check the branch out in their normal folder.
+  - At the start of each task, run `git fetch --prune` and delete your own local branches whose PR was merged or closed.
+    Never delete the branch the maintainer has checked out, or a branch you didn't create.
+- Keep reports short: outcome, what the maintainer must do, open questions.
 - Personal or machine-specific notes go in `CLAUDE.local.md`, which is gitignored. Don't put them here.

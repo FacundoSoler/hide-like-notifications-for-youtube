@@ -126,7 +126,7 @@ A log of the important choices made for Hide Like Notifications for YouTube, and
 **Why:** the Pull requests tab becomes the single to-do list, and merged work cleans itself up. Carried over from the maintainer's DriveCrawl repo.
 
 ## D-014 · Local-only features live on `local/*` branches
-**Date:** 2026-12-01 · **Status:** Accepted · Exception to D-013
+**Date:** 2026-12-01 · **Status:** Superseded by D-017
 **Decision:**
 - A feature the maintainer wants only on their own machine goes on a `local/<name>` branch. It has no upstream, is never pushed and gets no PR.
 - An unversioned `.git/hooks/pre-push` hook refuses any push of a `local/*` branch.
@@ -147,3 +147,13 @@ A log of the important choices made for Hide Like Notifications for YouTube, and
 - Agents always consult the maintainer before an architectural change or a new pattern.
 
 **Why:** a compact, simple codebase is easier to maintain, and architecture shapes everything after it, so it stays the maintainer's call. Carried over from DriveCrawl, where these rules were adopted on the same date.
+
+## D-017 · Plain branch workflow; agents clean up after every PR outcome
+**Date:** 2026-12-01 · **Status:** Accepted · Supersedes D-014
+**Decision:**
+- The workflow is: fetch, branch from the latest `main`, work, push, open a PR. The maintainer approves or rejects it on GitHub.
+- After the outcome, the agent cleans up: merged → GitHub deletes the remote branch, the agent deletes the local one; closed without merging → the agent deletes both.
+- No `local/*` branches and no git hooks. Worktrees and other git plumbing are the agent's business, and the maintainer isn't asked to set up or learn them.
+
+**Why:** in the maintainer's words, it should "mimmick real life work which is just creating a local branch from the latest version of 'main' (fetch / pull done), working on it, pushing a pull request. Then I manually reject or approve it. Then based off of that outcome you clean and clear remote and local feature branches."
+**Alternatives:** the DriveCrawl setup with `local/*` branches and a `pre-push` hook (D-014). Extra machinery the maintainer doesn't need.
