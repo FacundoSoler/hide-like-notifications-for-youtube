@@ -96,16 +96,6 @@
     } catch {}
   }
 
-  async function sapisidHash() {
-    const m = document.cookie.match(/(?:^|;\s*)(?:SAPISID|__Secure-3PAPISID)=([^;]+)/);
-    if (!m) return null;
-    const ts = Math.floor(Date.now() / 1000);
-    const data = new TextEncoder().encode(`${ts} ${m[1]} ${location.origin}`);
-    const buf = await crypto.subtle.digest('SHA-1', data);
-    const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-    return `SAPISIDHASH ${ts}_${hex}`;
-  }
-
   async function innertubeBrowse(extraBody) {
     const cfg = window.ytcfg;
     const context = cfg?.get?.('INNERTUBE_CONTEXT');
@@ -115,10 +105,6 @@
     headers.delete('content-encoding');
     headers.delete('content-length');
     headers.set('content-type', 'application/json');
-    if (!headers.has('authorization')) {
-      const auth = await sapisidHash();
-      if (auth) headers.set('authorization', auth);
-    }
     if (!headers.has('x-origin')) headers.set('x-origin', location.origin);
     if (!headers.has('x-youtube-client-name')) headers.set('x-youtube-client-name', String(cfg.get('INNERTUBE_CONTEXT_CLIENT_NAME') ?? 1));
     if (!headers.has('x-youtube-client-version')) headers.set('x-youtube-client-version', String(cfg.get('INNERTUBE_CLIENT_VERSION') ?? ''));
