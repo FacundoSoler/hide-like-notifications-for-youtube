@@ -25,8 +25,10 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   - If a function does more than one thing, or is long, extract it.
 - **Minimal change ("no code is the best code"):** first check whether the problem can be solved without code
   (a setting, a process, an existing feature). If not, write the smallest change that solves it.
-  - Don't over-engineer, and don't code for problems we don't have yet. The exception is an architectural
-    choice we already know will pay off in the medium to long term.
+  - Don't over-engineer, and don't code for problems we don't have yet: no speculative fallbacks,
+    safety nets or future-proofing for cases that haven't happened (D-018).
+  - If extra engineering looks worth it (for example an architectural choice we already know will pay off
+    in the medium to long term), ask the maintainer first and explain why.
 - **Architecture:** always ask the maintainer before an architectural change or a new pattern
   (for example a build step, a bundler, modules, a new library, a popup or options page, a new permission).
   The maintainer decides.
@@ -68,9 +70,7 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   - The list is **not** in chronological order. Compare times, never positions.
   - Opening the bell list resets YouTube's unseen count. A `browse` response containing
     `multiPageMenuNotificationSectionRenderer` means the user opened the bell.
-- Background requests reuse the headers YouTube just sent on its own `/youtubei/v1/` call.
-  `sapisidHash()` builds an `Authorization` header from the `SAPISID` cookie only when none was captured.
-  Keeping or removing that fallback is an open question for the maintainer.
+- Background requests reuse the headers YouTube just sent on its own `/youtubei/v1/` call, including its sign-in header.
 - State lives in youtube.com's `localStorage`: `yt-hln:lastOpenedUs` and `yt-hln:count`.
   The README documents both keys, so update its table if they change.
 - Backup detection: `content.css` matches the thumbs-up icon's SVG path prefix `M9.221 1.795`.
@@ -85,10 +85,8 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   on YouTube's side, so the user's phone bell can clear. The README documents this. Don't make it worse
   (for example by recounting more often) without asking.
 - **The README is a privacy promise.** It says: no `permissions`, requests only to youtube.com, nothing
-  stored beyond the two keys, no data sent anywhere. Any change that alters one of those (for example
+  stored beyond the two keys, no cookies read, no data sent anywhere. Any change that alters one of those (for example
   `chrome.storage`, which needs the `storage` permission) must update the README in the same commit.
-- **Cookies:** the README says the extension doesn't read cookies, but the `sapisidHash()` fallback reads `SAPISID`.
-  Don't widen this. Resolving it is the maintainer's call.
 - **Name mismatch:** `manifest.json` says "YouTube - Hide Like Notifications". The README and repo say
   "Hide Like Notifications for YouTube". The final name is undecided. Don't rename anything without asking.
 - **Stale install step:** the README's install steps say to select a `yt-hide-like-notifications` folder.

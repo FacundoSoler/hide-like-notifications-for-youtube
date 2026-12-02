@@ -157,3 +157,12 @@ A log of the important choices made for Hide Like Notifications for YouTube, and
 
 **Why:** in the maintainer's words, it should "mimmick real life work which is just creating a local branch from the latest version of 'main' (fetch / pull done), working on it, pushing a pull request. Then I manually reject or approve it. Then based off of that outcome you clean and clear remote and local feature branches."
 **Alternatives:** the DriveCrawl setup with `local/*` branches and a `pre-push` hook (D-014). Extra machinery the maintainer doesn't need.
+
+## D-018 · No over-engineering; the cookie fallback is removed
+**Date:** 2026-12-01 · **Status:** Accepted
+**Decision:**
+- `page.js` no longer reads the `SAPISID` cookie. Background requests only reuse the headers YouTube's own request just sent. If they're missing, the recount fails and YouTube's original number is shown (D-004).
+- Agents don't add speculative fallbacks, safety nets or future-proofing for cases that haven't happened. When extra engineering seems worth it, they ask the maintainer first.
+
+**Why:** the `sapisidHash()` fallback covered a case that should almost never happen, and the fail-open rule already handles it. Reading a login cookie worries anyone reviewing the code, contradicted the README, and could break anyway as Google moves to newer header variants. In the maintainer's words, "we want to avoid future-proofing things we won't actually need. (Not that future proofing is bad but over-engineering generally is)".
+**Alternatives:** keep the fallback and document it in the README.

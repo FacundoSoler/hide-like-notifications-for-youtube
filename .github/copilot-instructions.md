@@ -10,8 +10,10 @@ Keep both in sync.
   - If a function does more than one thing, or is long, extract it.
 - **Minimal change ("no code is the best code"):** first check whether the problem can be solved without code
   (a setting, a process, an existing feature). If not, write the smallest change that solves it.
-  - Don't over-engineer, and don't code for problems we don't have yet. The exception is an architectural
-    choice we already know will pay off in the medium to long term.
+  - Don't over-engineer, and don't code for problems we don't have yet: no speculative fallbacks,
+    safety nets or future-proofing for cases that haven't happened (D-018).
+  - If extra engineering looks worth it (for example an architectural choice we already know will pay off
+    in the medium to long term), ask the maintainer first and explain why.
 - **Architecture:** always ask the maintainer before an architectural change or a new pattern
   (for example a build step, a bundler, modules, a new library, a popup or options page, a new permission).
   The maintainer decides.
