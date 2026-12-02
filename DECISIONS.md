@@ -212,3 +212,14 @@ A log of the important choices made for Hide Like Notifications for YouTube, and
 **Decision:**
 - `fetch-interceptor.js` interceptorFetch function refactored to apply a lookup table Strategy / handler registry. This cleans
 up implementation and code paths branching becomes more transparent and easy to maintain.
+
+**Why:** 
+- Extensibility: adding a new interception only needs a new
+  { path, handle } entry in the registry; interceptFetch stays unchanged.
+- Separation of concerns: interceptFetch handles the plumbing (wrapping
+  fetch, finding the handler, error fallback) while each handler holds
+  only its feature logic.
+- Shared safety net: every handler runs inside the same try/catch, so
+  any failure passes YouTube's original response through unchanged.
+- Transparency: the registry is a single list of every YouTube endpoint
+  the extension touches, making its full scope easy to audit.

@@ -18,12 +18,12 @@
   const { log } = window.hideLikeNotifications.logger;
   const originalFetch = window.fetch;
 
-  const responseHandlers = [ // Design Pattern : Dispatch Table / Lookup Table Strategy
+  const responseHandlers = [
     { path: UNSEEN_COUNT_PATH, handle: handleUnseenCountResponse },
-    { path: BROWSE_PATH, handle: handleBrowseResponse}
-  ]
+    { path: BROWSE_PATH, handle: handleBrowseResponse }
+  ];
 
-  async function interceptFetch(input, init) { // Design pattern : Decorator / Middleware
+  async function interceptFetch(input, init) {
     const url = typeof input === 'string' ? input : input?.url || String(input);
     if (url.includes(YOUTUBE_API_PATH)) {
       rememberYouTubeHeaders(input, init);
