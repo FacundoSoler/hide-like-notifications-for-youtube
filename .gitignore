@@ -1,0 +1,28 @@
+# Packaged builds (attach these to GitHub Releases instead of committing them)
+*.zip
+*.crx
+
+# Private key Chrome creates with "Pack extension" — never commit this
+*.pem
+
+# Network captures (they can contain session tokens, cookies, your IP)
+*.har
+
+# Saved web pages (they can contain private chats and account details)
+*.mhtml
+
+# Personal, machine-specific notes for Claude Code
+CLAUDE.local.md
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Dependencies (only relevant if you add tooling later)
+node_modules/
