@@ -109,7 +109,9 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   - When the maintainer makes a decision, or you make one together, append a short numbered entry.
   - Never rewrite an old entry. Add a new entry that supersedes it.
 - **Roadmap and issues** (D-010): the roadmap lives word for word in `docs/ROADMAP.md`, one GitHub issue per step.
-  Never edit the maintainer's wording in either. Reference the issue in PRs (`Closes #N`).
+  Never edit the maintainer's wording in either. Link the issue in PRs and commits with `Refs #N`.
+  - Never use `Closes`, `Fixes` or `Resolves #N`, and never close an issue or move it on the board. An issue may
+    need more than one PR, so only the maintainer decides when it's done (D-019).
 
 ## Commits and PRs
 

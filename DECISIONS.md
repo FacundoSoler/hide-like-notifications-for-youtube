@@ -92,7 +92,7 @@ A log of the important choices made for Hide Like Notifications for YouTube, and
 **Why:** in the maintainer's words, "so users know where the option is and they can turn it on then. This also complies a bit more with Youtube's default behavior (it's 'friendlier' with Youtube themselves)."
 
 ## D-010 · The roadmap is tracked in GitHub Issues
-**Date:** 2026-12-01 · **Status:** Accepted
+**Date:** 2026-12-01 · **Status:** Accepted · `Closes #N` part superseded by D-019
 **Decision:**
 - The maintainer's roadmap is committed word for word as `docs/ROADMAP.md` and never edited.
 - Each step becomes one issue, with the maintainer's text as its body, under a release milestone and on a GitHub Project board.
@@ -166,3 +166,11 @@ A log of the important choices made for Hide Like Notifications for YouTube, and
 
 **Why:** the `sapisidHash()` fallback covered a case that should almost never happen, and the fail-open rule already handles it. Reading a login cookie worries anyone reviewing the code, contradicted the README, and could break anyway as Google moves to newer header variants. In the maintainer's words, "we want to avoid future-proofing things we won't actually need. (Not that future proofing is bad but over-engineering generally is)".
 **Alternatives:** keep the fallback and document it in the README.
+
+## D-019 · Only the maintainer closes issues
+**Date:** 2026-12-01 · **Status:** Accepted · Supersedes the `Closes #N` part of D-010
+**Decision:**
+- PRs and commits link issues with `Refs #N`, never `Closes`, `Fixes` or `Resolves #N`.
+- Agents never close an issue or move it on the Project board.
+
+**Why:** `Closes #1` on PR #15 closed issue #1 automatically on merge. An issue can need more than one PR. In the maintainer's words, "I decide when an Issue is considered done and closed."
