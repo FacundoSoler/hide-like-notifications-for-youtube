@@ -11,8 +11,8 @@ There is nothing to build. The extension is the `src/` folder.
 
 - Load: `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → select `src/`.
 - After a change: click the reload icon on the extension's card, then reload the YouTube tab.
-  `page.js` wraps `fetch` at `document_start`, so a tab that was already open keeps the old code.
-- Logs: DevTools → Console, filter by `[YT-HLN]`. `DEBUG` at the top of `src/page.js` turns them on and off.
+  The extension wraps `fetch` at `document_start`, so a tab that was already open keeps the old code.
+- Logs: DevTools → Console, filter by `[YT-HLN]`. `DEBUG` in `src/services/logger.js` turns them on and off.
 - Release: zip the **contents** of `src/` (not the repo) and attach the zip to a GitHub Release.
   Never commit zips.
 
@@ -32,6 +32,10 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - **Architecture:** always ask the maintainer before an architectural change or a new pattern
   (for example a build step, a bundler, modules, a new library, a popup or options page, a new permission).
   The maintainer decides.
+- **Design** (D-023): group code by responsibility, one concern per file.
+  - `services/` holds the logic (YouTube API calls, parsing notification data, the bell count, storage, logging).
+    `interceptors/` holds the `fetch` wrapper. `ui/` holds code that touches YouTube's page elements.
+  - A file that keeps growing (`page.js` reached 300 lines and a dozen functions) is a sign to split it by responsibility.
 - **Order in every file:**
   1. Constants and configuration.
   2. Module state.
@@ -41,6 +45,8 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   - No single letters or unclear abbreviations (`o`, `n`, `it`, `cfg`, `res`). Write `node`, `notification`, `youtubeConfig`, `response`.
   - Keep the nouns: `isBrowseRequest`, not `isBrowse`. Say whose data it is when it's ambiguous: `rebuildYouTubeResponse`.
   - Stay reasonable: no hyper-verbose names like `tryMainApiRequestOtherwiseCallFallbackFunction`.
+  - Name things after what they mean to us, not after YouTube's internal jargon: `getNotificationsPage`,
+    not `fetchInnerTubeBrowse`. Prefer `get` over `fetch` for functions that return data.
   - If a name needs a comment to be understood, rename it.
 - **Formatting:** one statement per line. The body of every `if`, `else` and loop goes on its own line(s), inside braces.
   - Only exception: a guard clause whose whole body is one `return` goes on one line, without braces:
@@ -50,15 +56,15 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   keep the main case last (Clean Code, Object Calisthenics).
 - **Errors:** never swallow an error silently. Log it with `console.error` and the `[YT-HLN]` prefix, and still fail open (D-004).
 - **Comments:** rare. Good names and extracted functions should explain the code. Write a comment to explain *why*,
-  or to explain something a reader can't learn from the code, such as YouTube's undocumented InnerTube field names
+  or to explain something a reader can't learn from the code, such as YouTube's undocumented field names
   and where they come from. Do not write one-line narration comments.
 - **Dependencies:** do not add a runtime dependency. The README promises plain, readable code with none.
 
 ## Testing
 
 - Stack: **Vitest** (D-012). It is **not set up yet**: there is no `package.json` and no test folder.
-  - Setting it up is its own task. It needs dev dependencies and pure logic extracted from the
-    `page.js` IIFE, so ask the maintainer before starting it.
+  - Setting it up is its own task (dev dependencies, loading the `services/` files in tests),
+    so ask the maintainer before starting it.
 - Every bug fix ships with tests in the same commit, covering the bug and its edge cases.
   Until Vitest is set up, ask the maintainer before a fix lands without tests.
 - Every new public behaviour needs tests.
@@ -69,31 +75,36 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 ## Architecture: what isn't obvious from the tree
 
 - Two content scripts, in two worlds (see `src/manifest.json`):
-  - `page.js` runs in YouTube's own page (`"world": "MAIN"`) at `document_start`, so it can wrap
-    `window.fetch` before YouTube's scripts load. This is the main mechanism.
-  - `content.js` + `content.css` run in the isolated world and are only a backup that hides like
+  - `services/` + `interceptors/` run in YouTube's own page (`"world": "MAIN"`) at `document_start`, so they can
+    wrap `window.fetch` before YouTube's scripts load. This is the main mechanism.
+  - `ui/like-notification-tagger.js` + `.css` run in the isolated world and are only a backup that hides like
     notifications already on the page.
-- `page.js` rewrites two InnerTube (YouTube's private `/youtubei/v1/` API) responses:
+- **No import/export in content scripts** (D-023): `manifest.json` lists the MAIN-world files in load order.
+  `services/logger.js` creates `window.hideLikeNotifications`, and every later file adds its functions to it
+  (`hideLikeNotifications.youtubeApi = { … }`). A file can only use what loads before it, so keep the list in order.
+  `youtube-api.js` must load before `fetch-interceptor.js`, so it keeps YouTube's real `fetch`.
+- `interceptors/fetch-interceptor.js` rewrites two responses from YouTube's internal `/youtubei/v1/` API:
   - `browse`: removes every item whose `notificationRenderer.icon.iconType === "LIKE"` before YouTube renders the list.
     Replies have no `icon` field at all. This check is language-independent.
-  - `notification/get_unseen_count`: this response is only a number. To replace it, `page.js` fetches the
-    notification list itself and counts non-LIKE items sent since the bell was last opened.
+  - `notification/get_unseen_count`: this response is only a number. To replace it, `services/bell-counter.js`
+    loads the notification list itself and counts non-LIKE items sent since the bell was last opened.
 - Facts the bell count relies on (from HAR captures of the real site):
-  - `notificationId` is the time the notification was sent, in microseconds since epoch.
+  - `notificationId` is the time the notification was sent, in microseconds. `notifications-parser.js` converts it
+    to milliseconds; every time in the code is milliseconds since epoch, like `Date.now()`.
   - The list is **not** in chronological order. Compare times, never positions.
   - Opening the bell list resets YouTube's unseen count. A `browse` response containing
     `multiPageMenuNotificationSectionRenderer` means the user opened the bell.
 - Background requests reuse the headers YouTube just sent on its own `/youtubei/v1/` call, including its sign-in header.
-- State lives in youtube.com's `localStorage`: `yt-hln:lastOpenedUs` and `yt-hln:count`.
+- State lives in youtube.com's `localStorage`: `yt-hln:lastOpenedAt` and `yt-hln:count` (`services/storage.js`).
   The README documents both keys, so update its table if they change.
-- Backup detection: `content.css` matches the thumbs-up icon's SVG path prefix `M9.221 1.795`.
-  `content.js` matches the same prefix plus English-only "You got … like(s)" text.
+- Backup detection: `ui/like-notification-tagger.css` matches the thumbs-up icon's SVG path prefix `M9.221 1.795`.
+  `ui/like-notification-tagger.js` matches the same prefix plus English-only "You got … like(s)" text.
   Keep the prefix identical in both files.
 
 ## Gotchas
 
 - **Fail open:** if anything fails, YouTube's original response must pass through unchanged.
-  The extension must never block or break the page (D-004). Every new handler goes inside the `try` in the `fetch` wrapper.
+  The extension must never block or break the page (D-004). Every new handler goes inside the `try` in `interceptFetch` (`interceptors/fetch-interceptor.js`).
 - **Side effect on other devices:** the background list fetch probably marks notifications as seen
   on YouTube's side, so the user's phone bell can clear. The README documents this. Don't make it worse
   (for example by recounting more often) without asking.
@@ -105,7 +116,7 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - **Stale install step:** the README's install steps say to select a `yt-hide-like-notifications` folder.
   The release zip should hold the contents of `src/`.
 - **No icons yet:** Chrome shows a plain letter. The Chrome Web Store requires a 128 px icon.
-- **English-only backup:** the text fallback in `content.js` only matches English. The primary checks
+- **English-only backup:** the text fallback in `ui/like-notification-tagger.js` only matches English. The primary checks
   (`iconType`, icon path) work in any language.
 
 ## Keeping these instructions current

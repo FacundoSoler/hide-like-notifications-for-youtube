@@ -1,4 +1,4 @@
-// Fallback for content.css: tags like notifications by their text, in case
+// Fallback for like-notification-tagger.css: tags like notifications by their text, in case
 // YouTube changes the thumbs-up icon and the CSS :has() rule stops matching.
 // YouTube reuses notification elements when the list re-renders, so every
 // pass re-checks each item and also removes the tag when it no longer applies.

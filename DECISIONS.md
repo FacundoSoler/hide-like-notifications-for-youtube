@@ -195,3 +195,31 @@ A log of the important choices made for Hide Like Notifications for YouTube, and
 **Date:** 2026-12-02 · **Status:** Accepted · Refines D-020
 **Decision:** A guard clause whose only line is a `return` stays on one line only while that line is short. Over ~120 characters, it uses the normal block form.
 **Why:** in the maintainer's words, "longer lines require separate lines".
+
+## D-023 · The extension is split into files by responsibility
+**Date:** 2026-12-02 · **Status:** Accepted
+**Decision:**
+- `page.js` is split into `services/` (logger, storage, notifications parser, YouTube API, bell counter) and `interceptors/fetch-interceptor.js`. `content.js`/`.css` move to `ui/like-notification-tagger.js`/`.css`.
+- `manifest.json` lists the files in load order. Each adds its functions to one shared `window.hideLikeNotifications` object.
+- All times are milliseconds since epoch. YouTube's microsecond `notificationId` is converted where it's read, and the storage key becomes `yt-hln:lastOpenedAt`.
+- Names describe what things mean to us (`getNotificationsPage`), not YouTube's internal jargon ("InnerTube"), and use `get` rather than `fetch`.
+
+**Why:** in the maintainer's words, `page.js` had "a dozen or more functions and the workflow is really hard to greasp at a glance", and at 300 lines it was "a hint that we'd need to extract and group some of this logic". Chrome content scripts can't use `import`/`export`; the manifest file list is the route Chrome itself supports. Milliseconds remove the conversions to and from microseconds.
+**Alternatives:** a bundler (adds npm and a build step, which breaks the README's "no build step"); dynamic `import()` (needs `web_accessible_resources`); seconds instead of milliseconds (more conversions, not fewer).
+
+## D-024 · Apply a 'handler registry' / 'lookup table Strategy' for the interceptor's internal handlers
+**Date:** 2026-12-02 · **Status:** Accepted
+**Decision:**
+- `fetch-interceptor.js` interceptorFetch function refactored to apply a lookup table Strategy / handler registry. This cleans
+up implementation and code paths branching becomes more transparent and easy to maintain.
+
+**Why:** 
+- Extensibility: adding a new interception only needs a new
+  { path, handle } entry in the registry; interceptFetch stays unchanged.
+- Separation of concerns: interceptFetch handles the plumbing (wrapping
+  fetch, finding the handler, error fallback) while each handler holds
+  only its feature logic.
+- Shared safety net: every handler runs inside the same try/catch, so
+  any failure passes YouTube's original response through unchanged.
+- Transparency: the registry is a single list of every YouTube endpoint
+  the extension touches, making its full scope easy to audit.
