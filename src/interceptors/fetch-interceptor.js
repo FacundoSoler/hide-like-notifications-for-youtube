@@ -18,20 +18,23 @@
   const { log } = window.hideLikeNotifications.logger;
   const originalFetch = window.fetch;
 
-  async function interceptFetch(input, init) {
+  const responseHandlers = [ // Design Pattern : Dispatch Table / Lookup Table Strategy
+    { path: UNSEEN_COUNT_PATH, handle: handleUnseenCountResponse },
+    { path: BROWSE_PATH, handle: handleBrowseResponse}
+  ]
+
+  async function interceptFetch(input, init) { // Design pattern : Decorator / Middleware
     const url = typeof input === 'string' ? input : input?.url || String(input);
-    const isUnseenCountRequest = url.includes(UNSEEN_COUNT_PATH);
-    const isBrowseRequest = url.includes(BROWSE_PATH);
     if (url.includes(YOUTUBE_API_PATH)) {
       rememberYouTubeHeaders(input, init);
     }
 
     const youtubeResponse = await originalFetch.call(window, input, init);
-    if (!(isUnseenCountRequest || isBrowseRequest) || !youtubeResponse.ok) return youtubeResponse;
+    const handler = responseHandlers.find((x) => url.includes(x.path));
+    if (!handler || !youtubeResponse.ok) return youtubeResponse;
 
     try {
-      if (isUnseenCountRequest) return await handleUnseenCountResponse(youtubeResponse);
-      return await handleBrowseResponse(youtubeResponse);
+      return await handler.handle(youtubeResponse);
     } catch (error) {
       log('error, passing YouTube response through unchanged:', error);
       return youtubeResponse;

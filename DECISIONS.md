@@ -206,3 +206,9 @@ A log of the important choices made for Hide Like Notifications for YouTube, and
 
 **Why:** in the maintainer's words, `page.js` had "a dozen or more functions and the workflow is really hard to greasp at a glance", and at 300 lines it was "a hint that we'd need to extract and group some of this logic". Chrome content scripts can't use `import`/`export`; the manifest file list is the route Chrome itself supports. Milliseconds remove the conversions to and from microseconds.
 **Alternatives:** a bundler (adds npm and a build step, which breaks the README's "no build step"); dynamic `import()` (needs `web_accessible_resources`); seconds instead of milliseconds (more conversions, not fewer).
+
+## D-024 · Apply a 'handler registry' / 'lookup table Strategy' for the interceptor's internal handlers
+**Date:** 2026-12-02 · **Status:** Accepted
+**Decision:**
+- `fetch-interceptor.js` interceptorFetch function refactored to apply a lookup table Strategy / handler registry. This cleans
+up implementation and code paths branching becomes more transparent and easy to maintain.
