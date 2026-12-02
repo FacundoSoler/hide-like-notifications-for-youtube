@@ -39,7 +39,7 @@
 
   // youtube.com localStorage, shared across tabs.
   const store = {
-    getEntryByKey(key) {
+    getLocalStorageEntryByKey(key) {
       try {
         const value = localStorage.getItem(key);
         return value === null ? null : Number(value);
@@ -48,7 +48,7 @@
         return null;
       }
     },
-    setEntry(key, value) {
+    setLocalStorageEntry(key, value) {
       try {
         localStorage.setItem(key, String(value));
       } catch (error) {
@@ -86,10 +86,10 @@
 
   function bellCountWithNothingUnseen() {
     // Our own background fetch can reset YouTube's counter, so keep showing the number we last computed.
-    if (store.getEntryByKey(KEY_LAST_BELL_OPENED_US) !== null) return store.getEntryByKey(KEY_BELL_COUNT) ?? 0;
+    if (store.getLocalStorageEntryByKey(KEY_LAST_BELL_OPENED_US) !== null) return store.getLocalStorageEntryByKey(KEY_BELL_COUNT) ?? 0;
 
     // First run and YouTube says everything is seen: start tracking from now.
-    store.setEntry(KEY_LAST_BELL_OPENED_US, nowInMicroseconds());
+    store.setLocalStorageEntry(KEY_LAST_BELL_OPENED_US, nowInMicroseconds());
     return 0;
   }
 
@@ -101,12 +101,12 @@
       });
     }
     const bellCount = await inflightRecount;
-    store.setEntry(KEY_BELL_COUNT, bellCount);
+    store.setLocalStorageEntry(KEY_BELL_COUNT, bellCount);
     return bellCount;
   }
 
   async function countNewNonLikeNotifications(youtubeUnseenCount) {
-    const storedLastBellOpenedUs = store.getEntryByKey(KEY_LAST_BELL_OPENED_US);
+    const storedLastBellOpenedUs = store.getLocalStorageEntryByKey(KEY_LAST_BELL_OPENED_US);
     const notifications = await fetchRecentNotifications(youtubeUnseenCount, storedLastBellOpenedUs);
     const lastBellOpenedUs = storedLastBellOpenedUs ?? storeInferredLastBellOpened(notifications, youtubeUnseenCount);
 
@@ -210,7 +210,7 @@
 
   function storeInferredLastBellOpened(notifications, youtubeUnseenCount) {
     const lastBellOpenedUs = inferLastBellOpened(notifications, youtubeUnseenCount);
-    store.setEntry(KEY_LAST_BELL_OPENED_US, lastBellOpenedUs);
+    store.setLocalStorageEntry(KEY_LAST_BELL_OPENED_US, lastBellOpenedUs);
     log('first run: inferred last-opened time', new Date(lastBellOpenedUs / 1000).toLocaleString());
     return lastBellOpenedUs;
   }
@@ -242,8 +242,8 @@
 
   function markBellAsOpened() {
     // Everything up to now counts as seen.
-    store.setEntry(KEY_LAST_BELL_OPENED_US, nowInMicroseconds());
-    store.setEntry(KEY_BELL_COUNT, 0);
+    store.setLocalStorageEntry(KEY_LAST_BELL_OPENED_US, nowInMicroseconds());
+    store.setLocalStorageEntry(KEY_BELL_COUNT, 0);
     log('bell opened: count reset');
   }
 
