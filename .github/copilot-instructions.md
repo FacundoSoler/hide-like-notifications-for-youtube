@@ -30,6 +30,7 @@ Keep both in sync.
 - **Formatting:** one statement per line. The body of every `if`, `else` and loop goes on its own line(s), inside braces.
   - Only exception: a guard clause whose whole body is one `return` goes on one line, without braces:
     `if (typeof unseenCountAction?.unseenCount !== 'number') return null;`
+    If that line would get long (over ~120 characters), use the normal block form instead (D-022).
 - **Control flow:** use guard clauses and early returns. Avoid `else` and `else if` after a `return`;
   keep the main case last (Clean Code, Object Calisthenics).
 - **Errors:** never swallow an error silently. Log it with `console.error` and the `[YT-HLN]` prefix, and still fail open (D-004).
