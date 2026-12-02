@@ -179,7 +179,7 @@ A log of the important choices made for Hide Like Notifications for YouTube, and
 **Date:** 2026-12-01 · **Status:** Accepted
 **Decision:** Code follows the maintainer's rules in AGENTS.md → Code style:
 - Every name is made of whole words, parameters and callback arguments included. No single letters.
-- One statement per line, and the body of every `if`, `else` and loop goes on its own line, inside braces.
+- One statement per line, and the body of every `if`, `else` and loop goes on its own line, inside braces. The only exception is a guard clause whose whole body is one `return`, which goes on one line.
 - Guard clauses and early returns, not `else` chains.
 - Errors are logged with `console.error`, never swallowed.
 - Comments are rare, and are used for what the code can't say, such as where InnerTube field names come from.

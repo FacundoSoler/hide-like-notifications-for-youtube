@@ -12,9 +12,7 @@
   let isTaggingScheduled = false;
 
   function scheduleLikeNotificationTagging() {
-    if (isTaggingScheduled) {
-      return;
-    }
+    if (isTaggingScheduled) return;
     isTaggingScheduled = true;
     requestAnimationFrame(() => {
       isTaggingScheduled = false;
@@ -42,9 +40,7 @@
 
   function isLikeNotification(notificationElement) {
     const iconPath = notificationElement.querySelector('#avatar.icon-avatar svg path');
-    if (iconPath && (iconPath.getAttribute('d') || '').startsWith(LIKE_ICON_PATH_PREFIX)) {
-      return true;
-    }
+    if (iconPath && (iconPath.getAttribute('d') || '').startsWith(LIKE_ICON_PATH_PREFIX)) return true;
     const messageElement = notificationElement.querySelector('.message');
     return !!messageElement && LIKE_TEXT.test(messageElement.textContent || '');
   }

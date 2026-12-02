@@ -43,6 +43,8 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   - Stay reasonable: no hyper-verbose names like `tryMainApiRequestOtherwiseCallFallbackFunction`.
   - If a name needs a comment to be understood, rename it.
 - **Formatting:** one statement per line. The body of every `if`, `else` and loop goes on its own line(s), inside braces.
+  - Only exception: a guard clause whose whole body is one `return` goes on one line, without braces:
+    `if (typeof unseenCountAction?.unseenCount !== 'number') return null;`
 - **Control flow:** use guard clauses and early returns. Avoid `else` and `else if` after a `return`;
   keep the main case last (Clean Code, Object Calisthenics).
 - **Errors:** never swallow an error silently. Log it with `console.error` and the `[YT-HLN]` prefix, and still fail open (D-004).

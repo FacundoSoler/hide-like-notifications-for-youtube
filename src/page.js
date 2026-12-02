@@ -62,9 +62,7 @@
   async function handleUnseenCountResponse(youtubeResponse) {
     const responseBody = await youtubeResponse.clone().json();
     const unseenCountAction = findUnseenCountAction(responseBody);
-    if (!unseenCountAction) {
-      return youtubeResponse;
-    }
+    if (!unseenCountAction) return youtubeResponse;
 
     const youtubeUnseenCount = unseenCountAction.unseenCount;
     const bellCount = await computeBellCount(youtubeUnseenCount);
@@ -77,24 +75,18 @@
     const unseenCountAction = (responseBody.actions || [])
       .find((action) => action.updateNotificationsUnseenCountAction)
       ?.updateNotificationsUnseenCountAction;
-    if (typeof unseenCountAction?.unseenCount !== 'number') {
-      return null;
-    }
+    if (typeof unseenCountAction?.unseenCount !== 'number') return null;
     return unseenCountAction;
   }
 
   async function computeBellCount(youtubeUnseenCount) {
-    if (youtubeUnseenCount <= 0) {
-      return bellCountWithNothingUnseen();
-    }
+    if (youtubeUnseenCount <= 0) return bellCountWithNothingUnseen();
     return recountBell(youtubeUnseenCount);
   }
 
   function bellCountWithNothingUnseen() {
-    if (store.getEntryByKey(KEY_LAST_BELL_OPENED_US) !== null) {
-      // Our own background fetch can reset YouTube's counter, so keep showing the number we last computed.
-      return store.getEntryByKey(KEY_BELL_COUNT) ?? 0;
-    }
+    // Our own background fetch can reset YouTube's counter, so keep showing the number we last computed.
+    if (store.getEntryByKey(KEY_LAST_BELL_OPENED_US) !== null) return store.getEntryByKey(KEY_BELL_COUNT) ?? 0;
 
     // First run and YouTube says everything is seen: start tracking from now.
     store.setEntry(KEY_LAST_BELL_OPENED_US, nowInMicroseconds());
@@ -137,9 +129,7 @@
       notifications.push(...page.notifications);
       nextPageToken = page.nextPageToken;
 
-      if (!nextPageToken) {
-        return notifications;
-      }
+      if (!nextPageToken) return notifications;
       if (hasFetchedEnoughPages(page.notifications, notifications, youtubeUnseenCount, lastBellOpenedUs)) {
         return notifications;
       }
@@ -148,10 +138,8 @@
   }
 
   function hasFetchedEnoughPages(pageNotifications, allNotifications, youtubeUnseenCount, lastBellOpenedUs) {
-    if (lastBellOpenedUs === null) {
-      // First run: we only know how many are unseen, so fetch enough to rank them.
-      return allNotifications.length > youtubeUnseenCount;
-    }
+    // First run: we only know how many are unseen, so fetch enough to rank them.
+    if (lastBellOpenedUs === null) return allNotifications.length > youtubeUnseenCount;
     // A page with nothing new means later pages are very unlikely to have anything new.
     return !pageNotifications.some((notification) => notification.sentTimeUs > lastBellOpenedUs);
   }
@@ -188,9 +176,7 @@
   }
 
   function setHeaderIfMissing(headers, name, value) {
-    if (headers.has(name)) {
-      return;
-    }
+    if (headers.has(name)) return;
     headers.set(name, value);
   }
 
@@ -203,9 +189,7 @@
         node.forEach(collectFromNode);
         return;
       }
-      if (!node || typeof node !== 'object') {
-        return;
-      }
+      if (!node || typeof node !== 'object') return;
       if (node.notificationRenderer) {
         notifications.push({
           sentTimeUs: Number(node.notificationRenderer.notificationId) || 0,
@@ -236,9 +220,7 @@
     const sentTimesNewestFirst = notifications
       .map((notification) => notification.sentTimeUs)
       .sort((first, second) => second - first);
-    if (youtubeUnseenCount < sentTimesNewestFirst.length) {
-      return sentTimesNewestFirst[youtubeUnseenCount];
-    }
+    if (youtubeUnseenCount < sentTimesNewestFirst.length) return sentTimesNewestFirst[youtubeUnseenCount];
     const oldestSentTimeUs = sentTimesNewestFirst[sentTimesNewestFirst.length - 1] ?? 1;
     return oldestSentTimeUs - 1;
   }
@@ -247,9 +229,7 @@
 
   async function handleBrowseResponse(youtubeResponse) {
     const responseText = await youtubeResponse.clone().text();
-    if (!responseText.includes('notificationRenderer')) {
-      return youtubeResponse;
-    }
+    if (!responseText.includes('notificationRenderer')) return youtubeResponse;
 
     const responseBody = JSON.parse(responseText);
     if (responseText.includes('multiPageMenuNotificationSectionRenderer')) {
@@ -334,14 +314,10 @@
     }
 
     const youtubeResponse = await originalFetch.apply(this, arguments);
-    if (!(isUnseenCountRequest || isBrowseRequest) || !youtubeResponse.ok) {
-      return youtubeResponse;
-    }
+    if (!(isUnseenCountRequest || isBrowseRequest) || !youtubeResponse.ok) return youtubeResponse;
 
     try {
-      if (isUnseenCountRequest) {
-        return await handleUnseenCountResponse(youtubeResponse);
-      }
+      if (isUnseenCountRequest) return await handleUnseenCountResponse(youtubeResponse);
       return await handleBrowseResponse(youtubeResponse);
     } catch (error) {
       log('error, passing YouTube response through unchanged:', error);
