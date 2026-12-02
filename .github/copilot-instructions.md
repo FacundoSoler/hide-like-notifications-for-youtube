@@ -17,6 +17,10 @@ Keep both in sync.
 - **Architecture:** always ask the maintainer before an architectural change or a new pattern
   (for example a build step, a bundler, modules, a new library, a popup or options page, a new permission).
   The maintainer decides.
+- **Design** (D-023): group code by responsibility, one concern per file.
+  - `services/` holds the logic (YouTube API calls, parsing notification data, the bell count, storage, logging).
+    `interceptors/` holds the `fetch` wrapper. `ui/` holds code that touches YouTube's page elements.
+  - A file that keeps growing (`page.js` reached 300 lines and a dozen functions) is a sign to split it by responsibility.
 - **Order in every file:**
   1. Constants and configuration.
   2. Module state.
@@ -26,6 +30,8 @@ Keep both in sync.
   - No single letters or unclear abbreviations (`o`, `n`, `it`, `cfg`, `res`). Write `node`, `notification`, `youtubeConfig`, `response`.
   - Keep the nouns: `isBrowseRequest`, not `isBrowse`. Say whose data it is when it's ambiguous: `rebuildYouTubeResponse`.
   - Stay reasonable: no hyper-verbose names like `tryMainApiRequestOtherwiseCallFallbackFunction`.
+  - Name things after what they mean to us, not after YouTube's internal jargon: `getNotificationsPage`,
+    not `fetchInnerTubeBrowse`. Prefer `get` over `fetch` for functions that return data.
   - If a name needs a comment to be understood, rename it.
 - **Formatting:** one statement per line. The body of every `if`, `else` and loop goes on its own line(s), inside braces.
   - Only exception: a guard clause whose whole body is one `return` goes on one line, without braces:
@@ -35,6 +41,6 @@ Keep both in sync.
   keep the main case last (Clean Code, Object Calisthenics).
 - **Errors:** never swallow an error silently. Log it with `console.error` and the `[YT-HLN]` prefix, and still fail open (D-004).
 - **Comments:** rare. Good names and extracted functions should explain the code. Write a comment to explain *why*,
-  or to explain something a reader can't learn from the code, such as YouTube's undocumented InnerTube field names
+  or to explain something a reader can't learn from the code, such as YouTube's undocumented field names
   and where they come from. Do not write one-line narration comments.
 - **Dependencies:** do not add a runtime dependency. The README promises plain, readable code with none.

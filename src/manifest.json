@@ -6,14 +6,21 @@
   "content_scripts": [
     {
       "matches": ["https://www.youtube.com/*"],
-      "js": ["page.js"],
+      "js": [
+        "services/logger.js",
+        "services/storage.js",
+        "services/notifications-parser.js",
+        "services/youtube-api.js",
+        "services/bell-counter.js",
+        "interceptors/fetch-interceptor.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
       "matches": ["https://www.youtube.com/*"],
-      "css": ["content.css"],
-      "js": ["content.js"],
+      "css": ["ui/like-notification-tagger.css"],
+      "js": ["ui/like-notification-tagger.js"],
       "run_at": "document_start"
     }
   ]

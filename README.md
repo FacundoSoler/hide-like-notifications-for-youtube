@@ -42,7 +42,7 @@ Two values in youtube.com's `localStorage`, on your computer only:
 
 | Key | What it is |
 | --- | --- |
-| `yt-hln:lastOpenedUs` | The time you last opened the notification bell |
+| `yt-hln:lastOpenedAt` | The time you last opened the notification bell |
 | `yt-hln:count` | The last bell number the extension calculated |
 
 You can delete them at any time by clearing site data for youtube.com.
@@ -71,12 +71,19 @@ The extension isn't on the Chrome Web Store (yet), so you install it manually:
 
 ## Files
 
+All files are in `src/`.
+
 | File | Purpose |
 | --- | --- |
 | `manifest.json` | Extension definition (Manifest V3). Runs only on `https://www.youtube.com/*`. |
-| `page.js` | Removes like notifications from YouTube's notification data and corrects the bell count. |
-| `content.js` | Backup: tags like notifications on the page in case YouTube's data format changes. |
-| `content.css` | Backup: hides tagged like notifications. |
+| `interceptors/fetch-interceptor.js` | Catches YouTube's notification list and bell count before the page shows them. |
+| `services/notifications-parser.js` | Finds like notifications in YouTube's data and removes them. |
+| `services/bell-counter.js` | Works out the corrected bell number. |
+| `services/youtube-api.js` | Loads your notification list from youtube.com, the same request the bell makes. |
+| `services/storage.js` | Saves the two values listed under "What gets stored". |
+| `services/logger.js` | Writes the `[YT-HLN]` lines to the DevTools console. |
+| `ui/like-notification-tagger.js` | Backup: tags like notifications on the page in case YouTube's data format changes. |
+| `ui/like-notification-tagger.css` | Backup: hides tagged like notifications. |
 
 The whole extension is a few hundred lines of plain JavaScript with no dependencies and no build step. You're encouraged to read it before installing.
 
