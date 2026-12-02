@@ -37,8 +37,18 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   2. Module state.
   3. Functions, in step-down order: each one placed after the first function that calls it.
   4. Wiring (the `fetch` wrapper, `MutationObserver`s, event listeners, the initial call), always last.
-- **Naming:** function names must explain themselves. If a name needs a comment to be understood, rename it.
-- **Comments:** explain *why*, never *what*. Do not write one-line narration comments.
+- **Naming** (D-020): every name says what it is, in whole words. This includes parameters and callback arguments.
+  - No single letters or unclear abbreviations (`o`, `n`, `it`, `cfg`, `res`). Write `node`, `notification`, `youtubeConfig`, `response`.
+  - Keep the nouns: `isBrowseRequest`, not `isBrowse`. Say whose data it is when it's ambiguous: `rebuildYouTubeResponse`.
+  - Stay reasonable: no hyper-verbose names like `tryMainApiRequestOtherwiseCallFallbackFunction`.
+  - If a name needs a comment to be understood, rename it.
+- **Formatting:** one statement per line. The body of every `if`, `else` and loop goes on its own line(s), inside braces.
+- **Control flow:** use guard clauses and early returns. Avoid `else` and `else if` after a `return`;
+  keep the main case last (Clean Code, Object Calisthenics).
+- **Errors:** never swallow an error silently. Log it with `console.error` and the `[YT-HLN]` prefix, and still fail open (D-004).
+- **Comments:** rare. Good names and extracted functions should explain the code. Write a comment to explain *why*,
+  or to explain something a reader can't learn from the code, such as YouTube's undocumented InnerTube field names
+  and where they come from. Do not write one-line narration comments.
 - **Dependencies:** do not add a runtime dependency. The README promises plain, readable code with none.
 
 ## Testing

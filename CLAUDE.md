@@ -23,4 +23,8 @@ Use this file only for Claude Code–specific workflow.
   - At the start of each task, run `git fetch --prune` and delete your own local branches whose PR was merged or closed.
     Never delete the branch the maintainer has checked out, or a branch you didn't create.
 - Keep reports short: outcome, what the maintainer must do, open questions.
+- Refactoring and code style: follow the maintainer's rules in AGENTS.md → Code style (naming, one statement per line,
+  guard clauses, rare comments). Apply them to any code you touch.
+- `AI-PROMPTING-HISTORY.md` (repo root, gitignored, local only) collects the maintainer's prompts.
+  When they tell you to, append the prompt word for word under a dated heading. Never edit or summarize earlier entries.
 - Personal or machine-specific notes go in `CLAUDE.local.md`, which is gitignored. Don't put them here.

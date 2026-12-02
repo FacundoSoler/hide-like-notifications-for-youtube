@@ -174,3 +174,19 @@ A log of the important choices made for Hide Like Notifications for YouTube, and
 - Agents never close an issue or move it on the Project board.
 
 **Why:** `Closes #1` on PR #15 closed issue #1 automatically on merge. An issue can need more than one PR. In the maintainer's words, "I decide when an Issue is considered done and closed."
+
+## D-020 · Readability rules for all code
+**Date:** 2026-12-01 · **Status:** Accepted
+**Decision:** Code follows the maintainer's rules in AGENTS.md → Code style:
+- Every name is made of whole words, parameters and callback arguments included. No single letters.
+- One statement per line, and the body of every `if`, `else` and loop goes on its own line, inside braces.
+- Guard clauses and early returns, not `else` chains.
+- Errors are logged with `console.error`, never swallowed.
+- Comments are rare, and are used for what the code can't say, such as where InnerTube field names come from.
+
+**Why:** in the maintainer's words, names should "favor transparency and readability", and most code "should explain itself by good naming convention for variables, function and property names / function extraction / refactoring". `page.js` and `content.js` were refactored to match (issue #5).
+
+## D-021 · The maintainer keeps a local log of prompts
+**Date:** 2026-12-01 · **Status:** Accepted
+**Decision:** `AI-PROMPTING-HISTORY.md` at the repo root collects the maintainer's prompts, word for word, whenever they ask. It's gitignored and stays local.
+**Why:** it records how the maintainer approaches refactoring and day-to-day decisions, to show a recruiter.
