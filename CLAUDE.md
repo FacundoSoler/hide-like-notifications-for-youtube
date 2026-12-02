@@ -25,6 +25,9 @@ Use this file only for Claude Code–specific workflow.
 - Keep reports short: outcome, what the maintainer must do, open questions.
 - Refactoring and code style: follow the maintainer's rules in AGENTS.md → Code style (naming, one statement per line,
   guard clauses, rare comments). Apply them to any code you touch.
+- Design pass (D-025): before finishing any code change or code review, check the code against AGENTS.md →
+  Design patterns. In the report, say which patterns you considered and why each was used or skipped.
+  If one fits but isn't applied, propose it; don't apply an architectural change without the maintainer's OK.
 - `AI-PROMPTING-HISTORY.md` (repo root, gitignored, local only) collects the maintainer's prompts.
   When they tell you to, append the prompt word for word under a dated heading. Never edit or summarize earlier entries.
 - Personal or machine-specific notes go in `CLAUDE.local.md`, which is gitignored. Don't put them here.

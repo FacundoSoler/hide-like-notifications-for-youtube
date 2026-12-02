@@ -36,6 +36,17 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   - `services/` holds the logic (YouTube API calls, parsing notification data, the bell count, storage, logging).
     `interceptors/` holds the `fetch` wrapper. `ui/` holds code that touches YouTube's page elements.
   - A file that keeps growing (`page.js` reached 300 lines and a dozen functions) is a sign to split it by responsibility.
+- **Design patterns** (D-025): when writing or reviewing code, check explicitly whether a well-known pattern fits.
+  When one does, propose it to the maintainer with its trade-off, weighed against D-018. The common ones:
+  - **Module / Singleton:** one shared instance. Each of our files is a module on `window.hideLikeNotifications`,
+    which already makes it a singleton, so don't build Singleton classes on top.
+  - **Strategy / lookup table / handler registry:** replaces `if`/`switch` chains that branch on a type, path or kind
+    (`responseHandlers` in `fetch-interceptor.js`, D-024).
+  - **Decorator / middleware:** wraps extra behaviour around an existing function (`interceptFetch` around `fetch`).
+  - **Adapter / Facade:** one simple interface over a messy or external API (`services/youtube-api.js`).
+  - **Observer:** reacts to events or changes (the `MutationObserver` in `ui/`).
+  - **Factory / Builder:** one place that creates objects with many options or variants.
+  - **Proxy, Command, Chain of Responsibility, State, Template Method:** rarer here; use them when the problem matches.
 - **Order in every file:**
   1. Constants and configuration.
   2. Module state.

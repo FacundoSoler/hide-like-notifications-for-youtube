@@ -223,3 +223,12 @@ up implementation and code paths branching becomes more transparent and easy to 
   any failure passes YouTube's original response through unchanged.
 - Transparency: the registry is a single list of every YouTube endpoint
   the extension touches, making its full scope easy to audit.
+
+## D-025 · Agents check for design patterns when writing and reviewing code
+**Date:** 2026-12-02 · **Status:** Accepted
+**Decision:**
+- AGENTS.md → Code style lists the common design patterns (Module/Singleton, Strategy/lookup table, Decorator, Adapter/Facade, Observer, Factory/Builder and the rarer ones), each with where it applies in this codebase.
+- Before finishing a code change or review, Claude does a design pass and reports which patterns it considered and why each was used or skipped (CLAUDE.md).
+
+**Why:** the handler registry (D-024) was missed during the refactor: two `if` branches looked simple enough, and the pattern was never offered as an option. The maintainer found it by asking Claude in a separate chat. In the maintainer's words, knowing "the most popular design patterns and architectural decisions when reviewing / writing code" is "essential to good engineering".
+**Alternatives:** relying on the general SOLID/Clean Code rule alone, which didn't catch it.
