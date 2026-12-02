@@ -31,4 +31,4 @@ Use this file only for Claude Code–specific workflow.
 - Local-only branches (`local/<name>`, see AGENTS.md):
   - Never call `ExitWorktree` with `remove` on a local-only branch. It deletes the branch, which exists nowhere else.
   - If `.git/hooks/pre-push` is missing, tell the maintainer before committing. A worktree session can't write `.git/hooks`.
-- Personal or machine-specific notes go in `CLAUDE.local.md`, which must never be committed. Don't put them here.
+- Personal or machine-specific notes go in `CLAUDE.local.md`, which is gitignored. Don't put them here.
