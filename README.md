@@ -4,6 +4,8 @@ A small Chrome extension that hides the **"You got N likes"** notifications on Y
 
 Notifications that actually matter, such as **replies to your comments**, **new comments**, and uploads from channels you follow, stay exactly where they were.
 
+![YouTube's notification list before and after: with the extension on, the "You got N likes" notifications are gone and replies and reactions from people stay](docs/images/before-after.png)
+
 > **Disclaimer:** Features are turned off by default - explore the extension's Popup and enable the ones you need. After installation, reload all YouTube pages!
 
 > Not affiliated with, endorsed by, or connected to YouTube or Google in any way. "YouTube" is a trademark of Google LLC and is used here only to describe what this extension works with.
@@ -16,6 +18,8 @@ Notifications that actually matter, such as **replies to your comments**, **new 
 - **Corrects the bell number.** The red badge only counts notifications that are *not* likes. If you have 12 new notifications and 10 of them are likes, the badge shows 2.
 
 Both are **off by default**. Click the extension's icon and turn on **Hide all LIKES notifications**. While it's off, the extension leaves YouTube's notifications and bell number exactly as they are and makes no background requests.
+
+![The extension's popup: the "Hide all LIKES notifications" switch, Star on GitHub and Report an issue on GitHub](docs/images/popup.png)
 
 That's all. There's no options page, no account, and no tracking. Besides that one switch, the small popup only shows how many extension errors happened, with a button to report them, and a link to star the project on GitHub.
 
