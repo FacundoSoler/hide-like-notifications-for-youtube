@@ -112,6 +112,8 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
     YouTube's response waits for that recount, so the whole recount has a 5-second limit (`RECOUNT_TIME_LIMIT_MS`).
 - Data we can't use (an empty list, a notification without a send time) throws instead of counting 0.
   The `try` in `interceptFetch` then logs it and hands YouTube its own number (D-032).
+  Timeouts and dropped connections go to `logWarning` instead: console only, not saved or reported, since YouTube
+  asks for the bell count again soon. No retries: each one is another background fetch (D-037).
 - Facts the bell count relies on (from HAR captures of the real site):
   - `notificationId` is the time the notification was sent, in microseconds. `notifications-parser.js` converts it
     to milliseconds; every time in the code is milliseconds since epoch, like `Date.now()`.

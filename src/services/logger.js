@@ -17,6 +17,11 @@
     console.log(LOG_PREFIX, ...messageParts);
   }
 
+  // For temporary problems such as a slow or dropped connection: shown in the console, but not saved or reported.
+  function logWarning(...messageParts) {
+    console.warn(LOG_PREFIX, ...messageParts);
+  }
+
   function logError(...messageParts) {
     console.error(LOG_PREFIX, ...messageParts);
     announceError(messageParts);
@@ -38,5 +43,5 @@
     return String(messagePart);
   }
 
-  window.hideLikeNotifications = { logger: { log, logError } };
+  window.hideLikeNotifications = { logger: { log, logWarning, logError } };
 })();

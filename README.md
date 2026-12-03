@@ -98,7 +98,7 @@ Open DevTools on YouTube (`F12` → **Console**) and filter by `[YT-HLN]`. The e
 [YT-HLN] removed 8 like notification(s) from the list
 ```
 
-Errors show in red and are always logged. Each one means the extension stepped aside and YouTube's original data was used. A red **!** on the extension's icon means extension errors were saved: click the icon to report or clear them. YouTube keeps working normally either way.
+Errors show in red and are always logged. Each one means the extension stepped aside and YouTube's original data was used. A slow or dropped connection only shows a yellow `[YT-HLN]` warning: the next bell update fixes it, so it isn't saved or reported. A red **!** on the extension's icon means extension errors were saved: click the icon to report or clear them. YouTube keeps working normally either way.
 
 If YouTube misbehaves, turn the extension off in `chrome://extensions` and **reload the YouTube tab**. Tabs that were already open keep the extension running until they're reloaded.
 
