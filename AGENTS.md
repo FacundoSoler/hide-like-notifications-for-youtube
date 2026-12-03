@@ -123,12 +123,12 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - Background requests reuse the headers YouTube just sent on its own `/youtubei/v1/` call, including its sign-in header.
   Don't add default header values: without the captured sign-in header the request can't succeed anyway (D-018).
 - State lives in youtube.com's `localStorage`: `yt-hln:lastOpenedAt` and `yt-hln:count` (`services/storage.js`),
-  `yt-hln:hideLikes` (read there, copied by `bridge/settings-relay.js`) and `yt-hln:errors` (`bridge/error-relay.js`,
+  `yt-hln:hideLikes` (read there, kept in sync by `bridge/settings-relay.js`) and `yt-hln:errors` (`bridge/error-relay.js`,
   which can't reach `storage.js`). The README documents all four keys,
   so update its table if they change.
-- **"Hide like notifications" is off by default** (#7, D-038): `yt-hln:hideLikes` = `on`/`off`, missing = off. The popup saves it
+- **"Hide all LIKES notifications" is off by default** (#7, D-038): `yt-hln:hideLikes` = `on`/`off`, missing = off. The popup saves it
   as `true`/`false` in `chrome.storage.local`, so it works on any tab (D-043). Page scripts can't use `chrome.*`, so `bridge/settings-relay.js`
-  copies it into youtube.com's `localStorage` when a page loads and on every change; `storage.isHidingLikesOn()` reads that copy.
+  keeps youtube.com's `localStorage` in sync with it, when a page loads and on every change; `storage.isHidingLikesOn()` reads it there.
   While off, both handlers return YouTube's response untouched and no background request is made, but bell opens and
   YouTube's own number (`followYouTubeCount`) are still saved, so the count is right once it's turned on. The key name is duplicated in `storage.js`, `settings-relay.js` and `popup.js`.
 
@@ -142,11 +142,11 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - **The README is a privacy promise.** It says: only the `storage` permission, requests only to youtube.com,
   nothing stored beyond the four keys, no cookies read, no data sent anywhere. Any change that alters one of those (for example
   a new permission) must update the README in the same commit.
-- **Name mismatch:** `manifest.json` says "YouTube - Hide Like Notifications". The README and repo say
-  "Hide Like Notifications for YouTube". The final name is undecided. Don't rename anything without asking.
+- **Names** (D-042): the README, popup title and toolbar tooltip say "Hide Likes Notifications for YouTube";
+  `manifest.json`'s `name` says "YouTube - Hide Likes Notifications". The repo is still `hide-like-notifications-for-youtube`.
+  Don't rename anything without asking.
 - **Stale install step:** the README's install steps say to select a `yt-hide-like-notifications` folder.
   The release zip should hold the contents of `src/`.
-- **No icons yet:** Chrome shows a plain letter. The Chrome Web Store requires a 128 px icon.
 
 ## Keeping these instructions current
 

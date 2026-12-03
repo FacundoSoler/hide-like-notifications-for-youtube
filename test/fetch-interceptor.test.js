@@ -364,7 +364,7 @@ describe('notification list', () => {
   });
 });
 
-describe('when "Hide like notifications" is off (the default)', () => {
+describe('when "Hide all LIKES notifications" is off (the default)', () => {
   const HIDING_OFF_STATES = [
     ['nothing saved yet', null],
     ['turned off in the popup', 'off'],

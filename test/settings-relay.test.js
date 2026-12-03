@@ -1,5 +1,5 @@
-// Issue #7: the popup saves its "Hide like notifications" toggle in chrome.storage, so it works on any tab.
-// bridge/settings-relay.js copies it into youtube.com's localStorage, where services/storage.js reads it.
+// Issue #7: the popup saves its "Hide all LIKES notifications" toggle in chrome.storage, so it works on any tab.
+// bridge/settings-relay.js keeps youtube.com's localStorage in sync with it, where services/storage.js reads it.
 
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -23,19 +23,19 @@ async function loadSettingsRelay({ savedSettings = {}, localStorage = createLoca
 }
 
 describe('bridge/settings-relay.js', () => {
-  it('copies "off" to the page when nothing is saved (the default)', async () => {
+  it('syncs "off" to the page when nothing is saved (the default)', async () => {
     const { localStorage } = await loadSettingsRelay();
 
     await vi.waitFor(() => expect(localStorage.getItem(HIDE_LIKES_KEY)).toBe('off'));
   });
 
-  it('copies "on" to the page when the popup saved it before this page loaded', async () => {
+  it('syncs "on" to the page when the popup saved it before this page loaded', async () => {
     const { localStorage } = await loadSettingsRelay({ savedSettings: { [HIDE_LIKES_KEY]: true } });
 
     await vi.waitFor(() => expect(localStorage.getItem(HIDE_LIKES_KEY)).toBe('on'));
   });
 
-  it('copies every change the popup saves while the page is open', async () => {
+  it('syncs every change the popup saves while the page is open', async () => {
     const { chrome, localStorage } = await loadSettingsRelay();
 
     await chrome.storage.local.set({ [HIDE_LIKES_KEY]: true });
@@ -63,7 +63,7 @@ describe('bridge/settings-relay.js', () => {
     expect(popupSource).toContain(`'${HIDE_LIKES_KEY}'`);
   });
 
-  it('logs, and leaves the page\'s copy alone, when chrome.storage can\'t be read', async () => {
+  it('logs, and leaves the page\'s value alone, when chrome.storage can\'t be read', async () => {
     const chrome = createChromeApi();
     chrome.storage.local.get.mockRejectedValue(new Error('Extension context invalidated.'));
     const localStorage = createLocalStorage({ [HIDE_LIKES_KEY]: 'on' });

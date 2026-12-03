@@ -1,7 +1,7 @@
-// The extension's popup: the "Hide like notifications" toggle, how many extension errors were saved,
+// The extension's popup: the "Hide all LIKES notifications" toggle, how many extension errors were saved,
 // a Report button and a Clear button. The error lines themselves only appear in the bug report,
 // where the user reviews them before submitting.
-// The toggle is saved in chrome.storage, so it works on any tab; bridge/settings-relay.js copies it to YouTube.
+// The toggle is saved in chrome.storage, so it works on any tab; bridge/settings-relay.js syncs it to YouTube.
 
 (() => {
   'use strict';
@@ -42,7 +42,7 @@
       const savedSettings = await chrome.storage.local.get(HIDE_LIKES_KEY);
       return savedSettings[HIDE_LIKES_KEY] === true;
     } catch (error) {
-      console.error('[YT-HLN] could not read the "Hide like notifications" setting:', error);
+      console.error('[YT-HLN] could not read the "Hide all LIKES notifications" setting:', error);
       return null;
     }
   }
@@ -84,7 +84,7 @@
     try {
       await chrome.storage.local.set({ [HIDE_LIKES_KEY]: isOn });
     } catch (error) {
-      console.error('[YT-HLN] could not save the "Hide like notifications" setting:', error);
+      console.error('[YT-HLN] could not save the "Hide all LIKES notifications" setting:', error);
     }
     return getHideLikes();
   }
