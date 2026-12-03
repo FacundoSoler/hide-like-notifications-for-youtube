@@ -15,7 +15,7 @@
   const { containsNotifications, isBellListOpened, findUnseenCountAction, removeLikes } =
     window.hideLikeNotifications.notificationsParser;
   const { computeBellCount, markBellAsOpened, followYouTubeCount } = window.hideLikeNotifications.bellCounter;
-  const { addHideAllLikesOption, isHideAllLikesClick } = window.hideLikeNotifications.notificationMenu;
+  const { addMenuItemToLikeNotifications, isHideAllLikesClick } = window.hideLikeNotifications.notificationMenu;
   const { rememberYouTubeHeaders } = window.hideLikeNotifications.youtubeApi;
   const { isHidingLikesOn, saveHidingLikesOn } = window.hideLikeNotifications.storage;
   const { log, logWarning, logError } = window.hideLikeNotifications.logger;
@@ -103,20 +103,23 @@
     if (isBellListOpened(responseText)) {
       markBellAsOpened();
     }
-    if (!isHidingLikesOn()) return offerHideAllLikesOption(youtubeResponse, responseText);
-
-    const responseBody = JSON.parse(responseText);
-    const removedCount = removeLikes(responseBody);
-    log(`removed ${removedCount} like notification(s) from the list`);
-    return rebuildYouTubeResponse(youtubeResponse, responseBody);
+    if (!isHidingLikesOn()) return addMenuItemToResponse(youtubeResponse, responseText);
+    return removeLikesFromResponse(youtubeResponse, responseText);
   }
 
-  function offerHideAllLikesOption(youtubeResponse, responseText) {
+  function addMenuItemToResponse(youtubeResponse, responseText) {
     const responseBody = JSON.parse(responseText);
-    const addedCount = addHideAllLikesOption(responseBody);
+    const addedCount = addMenuItemToLikeNotifications(responseBody);
     if (addedCount === 0) return youtubeResponse;
 
     log(`added "Hide all like notifications" to the menu of ${addedCount} like notification(s)`);
+    return rebuildYouTubeResponse(youtubeResponse, responseBody);
+  }
+
+  function removeLikesFromResponse(youtubeResponse, responseText) {
+    const responseBody = JSON.parse(responseText);
+    const removedCount = removeLikes(responseBody);
+    log(`removed ${removedCount} like notification(s) from the list`);
     return rebuildYouTubeResponse(youtubeResponse, responseBody);
   }
 

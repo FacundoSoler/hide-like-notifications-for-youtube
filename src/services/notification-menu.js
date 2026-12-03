@@ -18,7 +18,7 @@
 
   const { forEachNotificationListItem, isLikeNotification } = window.hideLikeNotifications.notificationsParser;
 
-  function addHideAllLikesOption(responseBody) {
+  function addMenuItemToLikeNotifications(responseBody) {
     let addedCount = 0;
     forEachNotificationListItem(responseBody, (listItem) => {
       if (isLikeNotification(listItem) && addOptionToMenu(listItem.notificationRenderer)) {
@@ -32,10 +32,11 @@
     const menuItems = notificationRenderer.contextualMenu?.menuRenderer?.items;
     if (!Array.isArray(menuItems)) return false;
 
-    const hideNotificationItem = menuItems.find(isHideNotificationItem);
-    if (!hideNotificationItem) return false;
+    const hideNotificationIndex = menuItems.findIndex(isHideNotificationItem);
+    if (hideNotificationIndex === -1) return false;
 
-    menuItems.push(createHideAllLikesOption(hideNotificationItem));
+    // Right after YouTube's "Hide this notification", so both hide options sit together (the maintainer's choice).
+    menuItems.splice(hideNotificationIndex + 1, 0, createMenuItem(menuItems[hideNotificationIndex]));
     return true;
   }
 
@@ -53,14 +54,14 @@
 
   // hideEnclosingAction stays, so YouTube removes the clicked notification as feedback. Copied accessibility
   // data would make screen readers announce "Hide this notification", so it goes; the visible text is read instead.
-  function createHideAllLikesOption(hideNotificationItem) {
-    const hideAllLikesOption = structuredClone(hideNotificationItem);
-    const menuServiceItem = hideAllLikesOption.menuServiceItemRenderer;
+  function createMenuItem(hideNotificationItem) {
+    const menuItem = structuredClone(hideNotificationItem);
+    const menuServiceItem = menuItem.menuServiceItemRenderer;
     delete menuServiceItem.accessibility;
     menuServiceItem.text.runs = [{ text: HIDE_ALL_LIKES_TEXT }];
     menuServiceItem.serviceEndpoint.recordNotificationInteractionsEndpoint.serializedInteractionsRequest =
       HIDE_ALL_LIKES_MARKER;
-    return hideAllLikesOption;
+    return menuItem;
   }
 
   async function isHideAllLikesClick(url, input, init) {
@@ -76,5 +77,5 @@
     return '';
   }
 
-  window.hideLikeNotifications.notificationMenu = { addHideAllLikesOption, isHideAllLikesClick };
+  window.hideLikeNotifications.notificationMenu = { addMenuItemToLikeNotifications, isHideAllLikesClick };
 })();

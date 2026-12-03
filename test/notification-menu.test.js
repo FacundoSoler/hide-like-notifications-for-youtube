@@ -50,6 +50,11 @@ function menuItems(listItem) {
   return listItem.notificationRenderer.contextualMenu.menuRenderer.items;
 }
 
+// Found by its text, so a test doesn't depend on where it sits; the position has its own tests.
+function addedOption(listItem) {
+  return menuItems(listItem).find((x) => x?.menuServiceItemRenderer?.text?.runs?.[0]?.text === OPTION_TEXT);
+}
+
 function expectedOption() {
   const option = hideNotificationMenuItem(LIKE_NOTIFICATION_ID);
   option.menuServiceItemRenderer.text.runs = [{ text: OPTION_TEXT }];
@@ -60,21 +65,21 @@ function expectedOption() {
 }
 
 describe('adding the option while hiding is off', () => {
-  it('adds it to like notifications only, as the last menu entry', async () => {
+  it('adds it to like notifications only, right after "Hide this notification"', async () => {
     const { page } = loadWithResponse(jsonResponse(likeAndReplyBody()));
+    const youtubeLikeMenu = menuItems(listItems(likeAndReplyBody())[1]);
 
     const [reply, like] = listItems(await (await page.fetch(BROWSE_URL)).json());
 
     expect(menuItems(reply)).toEqual(menuItems(listItems(likeAndReplyBody())[0]));
-    expect(menuItems(like)).toHaveLength(3);
-    expect(menuItems(like).at(-1)).toEqual(expectedOption());
+    expect(menuItems(like)).toEqual([youtubeLikeMenu[0], expectedOption(), youtubeLikeMenu[1]]);
   });
 
   it('copies "Hide this notification" exactly, changing only the text and the token', async () => {
     const { page } = loadWithResponse(jsonResponse(likeAndReplyBody()));
 
     const [, like] = listItems(await (await page.fetch(BROWSE_URL)).json());
-    const option = menuItems(like).at(-1).menuServiceItemRenderer;
+    const option = addedOption(like).menuServiceItemRenderer;
 
     expect(option.text).toEqual({ runs: [{ text: OPTION_TEXT }] });
     expect(option.icon).toEqual({ iconType: 'VISIBILITY_OFF' });
@@ -91,7 +96,7 @@ describe('adding the option while hiding is off', () => {
     const [, like] = listItems(await (await page.fetch(BROWSE_URL)).json());
 
     expect(menuItems(like)[0].menuServiceItemRenderer.accessibility).toBeDefined();
-    expect(menuItems(like).at(-1).menuServiceItemRenderer.accessibility).toBeUndefined();
+    expect(addedOption(like).menuServiceItemRenderer.accessibility).toBeUndefined();
   });
 
   it('keeps YouTube\'s status and content type when it adds the option', async () => {
@@ -203,7 +208,7 @@ describe('when YouTube\'s menu data changes, the option is simply left out', () 
     const [brokenLike, like] = listItems(await (await page.fetch(BROWSE_URL)).json());
 
     expect(brokenLike.notificationRenderer.contextualMenu).toBeUndefined();
-    expect(menuItems(like).at(-1)).toEqual(expectedOption());
+    expect(addedOption(like)).toEqual(expectedOption());
   });
 
   it('ignores unexpected entries next to a usable "Hide this notification" entry', async () => {
@@ -213,7 +218,7 @@ describe('when YouTube\'s menu data changes, the option is simply left out', () 
 
     const [, like] = listItems(await (await page.fetch(BROWSE_URL)).json());
 
-    expect(menuItems(like).at(-1)).toEqual(expectedOption());
+    expect(menuItems(like)[3]).toEqual(expectedOption());
     expect(consoleError).not.toHaveBeenCalled();
   });
 });
