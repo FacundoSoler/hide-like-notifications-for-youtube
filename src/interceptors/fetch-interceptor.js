@@ -15,6 +15,7 @@
     window.hideLikeNotifications.notificationsParser;
   const { computeBellCount, markBellAsOpened } = window.hideLikeNotifications.bellCounter;
   const { rememberYouTubeHeaders } = window.hideLikeNotifications.youtubeApi;
+  const { isHidingLikesOn } = window.hideLikeNotifications.storage;
   const { log, logWarning, logError } = window.hideLikeNotifications.logger;
   const originalFetch = window.fetch;
 
@@ -56,6 +57,9 @@
   }
 
   async function handleUnseenCountResponse(youtubeResponse) {
+    // While hiding is off, YouTube's own number is shown and no background request is made.
+    if (!isHidingLikesOn()) return youtubeResponse;
+
     const responseBody = await youtubeResponse.clone().json();
     const unseenCountAction = findUnseenCountAction(responseBody);
     if (!unseenCountAction) {
@@ -74,10 +78,13 @@
     const responseText = await youtubeResponse.clone().text();
     if (!containsNotifications(responseText)) return youtubeResponse;
 
-    const responseBody = JSON.parse(responseText);
+    // Tracked even while hiding is off, so the bell number is right as soon as it's turned on.
     if (isBellListOpened(responseText)) {
       markBellAsOpened();
     }
+    if (!isHidingLikesOn()) return youtubeResponse;
+
+    const responseBody = JSON.parse(responseText);
     const removedCount = removeLikes(responseBody);
     log(`removed ${removedCount} like notification(s) from the list`);
     return rebuildYouTubeResponse(youtubeResponse, responseBody);

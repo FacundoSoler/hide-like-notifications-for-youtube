@@ -124,7 +124,8 @@ describe('computeBellCount when YouTube says something is unseen', () => {
     const { bellCounter, localStorage } = loadBellCounter({ notificationPages: [[]] });
 
     await expect(bellCounter.computeBellCount(3)).rejects.toThrow('notification list came back empty');
-    expect(localStorage.entries.size).toBe(0);
+    expect(localStorage.getItem(LAST_BELL_OPEN_TIME_KEY)).toBeNull();
+    expect(localStorage.getItem(BELL_COUNT_KEY)).toBeNull();
   });
 
   it('passes a failed request\'s error on and saves nothing', async () => {

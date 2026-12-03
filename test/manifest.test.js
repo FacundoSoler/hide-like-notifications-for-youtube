@@ -20,9 +20,9 @@ describe('manifest', () => {
     expect(pageScript.all_frames).toBeUndefined();
   });
 
-  it('runs the error relay on the same pages, in Chrome\'s isolated world, from the start', () => {
+  it('runs the error and settings relays on the same pages, in Chrome\'s isolated world, from the start', () => {
     expect(errorRelayScript.matches).toEqual(pageScript.matches);
-    expect(errorRelayScript.js).toEqual(['bridge/error-relay.js']);
+    expect(errorRelayScript.js).toEqual(['bridge/error-relay.js', 'bridge/settings-relay.js']);
     expect(errorRelayScript.world).toBeUndefined();
     expect(errorRelayScript.run_at).toBe('document_start');
   });
