@@ -87,6 +87,10 @@ hr {
   fill: currentColor;
 }
 
+.star-icon {
+  fill: #e3b341;
+}
+
 [hidden] {
   display: none;
 }
