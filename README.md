@@ -111,7 +111,7 @@ npm install
 npm test
 ```
 
-The tests load the files in `src/` in the order `manifest.json` lists them, against a fake youtube.com (`test/helpers/`).
+The tests load the files in `src/` in the order `manifest.json` lists them, against a fake youtube.com (`test/helpers/`). GitHub Actions runs them on every pull request.
 
 ## Disclaimer
 

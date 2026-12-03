@@ -14,6 +14,7 @@ There is nothing to build. The extension is the `src/` folder.
   The extension wraps `fetch` at `document_start`, so a tab that was already open keeps the old code.
 - Logs: DevTools → Console, filter by `[YT-HLN]`. `DEBUG` in `src/services/logger.js` turns them on and off.
 - Tests: `npm install` once, then `npm test` (Vitest, a dev-only dependency; `package.json` is never part of the extension).
+  GitHub Actions runs the same suite on every pull request (`.github/workflows/test.yml`, D-034).
 - Release: zip the **contents** of `src/` (not the repo) and attach the zip to a GitHub Release.
   Never commit zips.
 

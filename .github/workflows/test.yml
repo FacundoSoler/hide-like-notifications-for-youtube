@@ -1,0 +1,24 @@
+# Runs the Vitest suite on every pull request and on every push to main.
+# Node 20 matches the maintainer's machine (Vitest 4, D-031).
+
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm test

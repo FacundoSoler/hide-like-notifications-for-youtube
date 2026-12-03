@@ -284,3 +284,8 @@ up implementation and code paths branching becomes more transparent and easy to 
 **Date:** 2026-12-03 · **Status:** Accepted
 **Decision:** `.github/ISSUE_TEMPLATE/bug_report.yml` is the bug report form, linked from the README. The Report button comes with the popup in issue #7, which will pre-fill the version fields through the URL (`?template=bug_report.yml&extension-version=…`).
 **Why:** the maintainer chose the pre-filled template, and chose to wait for #7 rather than add a popup now.
+
+## D-034 · GitHub Actions runs the tests on every pull request
+**Date:** 2026-12-03 · **Status:** Accepted
+**Decision:** `.github/workflows/test.yml` runs `npm ci` and `npm test` on Node 20 for every pull request and every push to `main`. It only reads the repository: no secrets, no deployment.
+**Why:** the maintainer asked whether CI makes sense for an extension that isn't a hosted app. It does: it checks every PR before the maintainer reviews or merges it, and it's free for public repositories. In the maintainer's words: "If so, that would be good."
