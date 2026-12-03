@@ -139,7 +139,8 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 ## Gotchas
 
 - **Fail open:** if anything fails, YouTube's original response must pass through unchanged.
-  The extension must never block or break the page (D-004). Every new handler goes inside the `try` in `interceptFetch` (`interceptors/fetch-interceptor.js`).
+  The extension must never block or break the page (D-004). Every new handler goes inside the `try` in `interceptFetch` (`interceptors/fetch-interceptor.js`),
+  and any check that runs before YouTube's `fetch` must log and fail open the same way (see `isHideAllLikesClickSafely`).
 - **Side effect on other devices:** the background list fetch probably marks notifications as seen
   on YouTube's side, so the user's phone bell can clear. The README documents this. Don't make it worse
   (for example by recounting more often) without asking.

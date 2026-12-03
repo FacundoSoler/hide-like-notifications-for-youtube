@@ -8,7 +8,8 @@ export function unseenCountBody(unseenCount) {
   return { actions: [{ updateNotificationsUnseenCountAction: { unseenCount } }] };
 }
 
-export const RECORD_INTERACTIONS_URL = '/youtubei/v1/notification/record_interactions?prettyPrint=false';
+export const RECORD_INTERACTIONS_PATH = '/youtubei/v1/notification/record_interactions';
+export const RECORD_INTERACTIONS_URL = `${RECORD_INTERACTIONS_PATH}?prettyPrint=false`;
 
 // sentAt is in milliseconds; YouTube's notificationId is the same time in microseconds.
 // hasMenu: adds the ⋮ menu YouTube sends with each notification (see notificationMenu).
@@ -41,15 +42,14 @@ export function hideNotificationMenuItem(notificationId) {
       icon: { iconType: 'VISIBILITY_OFF' },
       serviceEndpoint: {
         clickTrackingParams: 'click-tracking',
-        commandMetadata: {
-          webCommandMetadata: { sendPost: true, apiUrl: '/youtubei/v1/notification/record_interactions' },
-        },
+        commandMetadata: { webCommandMetadata: { sendPost: true, apiUrl: RECORD_INTERACTIONS_PATH } },
         recordNotificationInteractionsEndpoint: {
           serializedInteractionsRequest: 'sample-interactions-token',
           actions: [{ clickTrackingParams: 'click-tracking', hideEnclosingAction: { notificationId } }],
         },
       },
       trackingParams: 'item-tracking',
+      accessibility: { accessibilityData: { label: 'Hide this notification' } },
       loggingDirectives: { trackingParams: 'item-tracking', visibility: { types: '12' } },
     },
   };

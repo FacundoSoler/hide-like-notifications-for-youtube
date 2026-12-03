@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HIDING_LIKES_ON, createLocalStorage, loadExtension } from './helpers/load-extension.js';
 import {
   BROWSE_URL,
+  RECORD_INTERACTIONS_PATH,
   RECORD_INTERACTIONS_URL,
   hideNotificationMenuItem,
   jsonResponse,
@@ -52,6 +53,7 @@ function menuItems(listItem) {
 function expectedOption() {
   const option = hideNotificationMenuItem(LIKE_NOTIFICATION_ID);
   option.menuServiceItemRenderer.text.runs = [{ text: OPTION_TEXT }];
+  delete option.menuServiceItemRenderer.accessibility;
   option.menuServiceItemRenderer.serviceEndpoint.recordNotificationInteractionsEndpoint.serializedInteractionsRequest =
     MARKER;
   return option;
@@ -76,19 +78,28 @@ describe('adding the option while hiding is off', () => {
 
     expect(option.text).toEqual({ runs: [{ text: OPTION_TEXT }] });
     expect(option.icon).toEqual({ iconType: 'VISIBILITY_OFF' });
-    expect(option.serviceEndpoint.commandMetadata.webCommandMetadata.apiUrl)
-      .toBe('/youtubei/v1/notification/record_interactions');
+    expect(option.serviceEndpoint.commandMetadata.webCommandMetadata.apiUrl).toBe(RECORD_INTERACTIONS_PATH);
     expect(option.serviceEndpoint.recordNotificationInteractionsEndpoint.serializedInteractionsRequest).toBe(MARKER);
     expect(option.serviceEndpoint.recordNotificationInteractionsEndpoint.actions[0].hideEnclosingAction)
       .toEqual({ notificationId: LIKE_NOTIFICATION_ID });
     expect(menuItems(like)[0]).toEqual(hideNotificationMenuItem(LIKE_NOTIFICATION_ID));
   });
 
-  it('keeps YouTube\'s status and content type', async () => {
+  it('leaves out the copied accessibility label, so screen readers read the option\'s own text', async () => {
+    const { page } = loadWithResponse(jsonResponse(likeAndReplyBody()));
+
+    const [, like] = listItems(await (await page.fetch(BROWSE_URL)).json());
+
+    expect(menuItems(like)[0].menuServiceItemRenderer.accessibility).toBeDefined();
+    expect(menuItems(like).at(-1).menuServiceItemRenderer.accessibility).toBeUndefined();
+  });
+
+  it('keeps YouTube\'s status and content type when it adds the option', async () => {
     const { page } = loadWithResponse(jsonResponse(likeAndReplyBody()));
 
     const response = await page.fetch(BROWSE_URL);
 
+    expect(await response.clone().text()).toContain(MARKER);
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('application/json');
   });
@@ -112,22 +123,14 @@ describe('adding the option while hiding is off', () => {
     expect(await page.fetch(BROWSE_URL)).toBe(youtubeResponse);
   });
 
-  it('does not add it twice', async () => {
-    const responseBody = likeAndReplyBody();
-    menuItems(listItems(responseBody)[1]).push(expectedOption());
-    const youtubeResponse = jsonResponse(responseBody);
-    const { page } = loadWithResponse(youtubeResponse);
-
-    expect(await page.fetch(BROWSE_URL)).toBe(youtubeResponse);
-  });
-
-  it('is not added while hiding is on (like notifications are removed instead)', async () => {
+  it('is not added while hiding is on: likes are removed, other menus stay as YouTube sent them', async () => {
     const { page } = loadWithResponse(jsonResponse(likeAndReplyBody()), HIDING_LIKES_ON);
 
-    const responseText = await (await page.fetch(BROWSE_URL)).text();
+    const items = listItems(await (await page.fetch(BROWSE_URL)).json());
 
-    expect(responseText).not.toContain(MARKER);
-    expect(responseText).not.toContain('"LIKE"');
+    expect(items).toHaveLength(1);
+    expect(items[0].notificationRenderer.icon).toBeUndefined();
+    expect(menuItems(items[0])).toEqual(menuItems(listItems(likeAndReplyBody())[0]));
   });
 });
 
@@ -147,6 +150,12 @@ describe('when YouTube\'s menu data changes, the option is simply left out', () 
     }],
     ['a hide entry whose token is not text', (likeRenderer) => {
       hideItemEndpoint(likeRenderer).recordNotificationInteractionsEndpoint.serializedInteractionsRequest = 42;
+    }],
+    ['a hide entry without actions', (likeRenderer) => {
+      delete hideItemEndpoint(likeRenderer).recordNotificationInteractionsEndpoint.actions;
+    }],
+    ['a hide entry whose actions don\'t hide the notification', (likeRenderer) => {
+      hideItemEndpoint(likeRenderer).recordNotificationInteractionsEndpoint.actions = [{ otherAction: {} }, null];
     }],
     ['a hide entry posting somewhere else', (likeRenderer) => {
       hideItemEndpoint(likeRenderer).commandMetadata.webCommandMetadata.apiUrl = '/youtubei/v1/notification/other';
@@ -171,10 +180,7 @@ describe('when YouTube\'s menu data changes, the option is simply left out', () 
     }],
   ];
 
-  it.each(MALFORMED_MENUS)('hands YouTube its own response object, without errors (%s)', async (
-    _shapeName,
-    breakMenu,
-  ) => {
+  it.each(MALFORMED_MENUS)('returns YouTube\'s own response object, no errors (%s)', async (_shapeName, breakMenu) => {
     const responseBody = likeAndReplyBody();
     breakMenu(listItems(responseBody)[1].notificationRenderer);
     const youtubeResponse = jsonResponse(responseBody);
@@ -268,6 +274,21 @@ describe('clicking the option', () => {
     expect(await page.fetch(request)).toBe(youtubeResponse);
     expect(youtubeFetch).toHaveBeenCalledWith(request, undefined);
     expect(request.bodyUsed).toBe(false);
+  });
+
+  it('never clones or reads Request bodies on other paths', async () => {
+    const youtubeResponse = new Response('{"youtube":true}');
+    const { page, youtubeFetch } = loadWithResponse(youtubeResponse);
+    const request = new Request(`https://www.youtube.com${BROWSE_URL}`, { method: 'POST', body: clickBody });
+    request.clone = vi.fn(() => {
+      throw new Error('must not be cloned');
+    });
+
+    await page.fetch(request);
+
+    expect(request.clone).not.toHaveBeenCalled();
+    expect(request.bodyUsed).toBe(false);
+    expect(youtubeFetch).toHaveBeenCalledWith(request, undefined);
   });
 
   it('only answers itself on the record_interactions path', async () => {

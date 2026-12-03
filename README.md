@@ -33,7 +33,7 @@ Everything happens inside your own browser, on youtube.com, using data YouTube a
 
 1. **Hiding the notifications.** When YouTube loads your notification list, each notification includes a field that identifies its type. Like notifications are marked `"iconType": "LIKE"`. The extension removes those entries from the list before YouTube displays it.
 
-2. **The ⋮ menu option.** YouTube builds each notification's ⋮ menu from the same notification list. The extension copies the menu's own **Hide this notification** entry and gives it the new text, so YouTube shows it like its other entries. When you choose it, YouTube removes that notification from the list and tries to tell its server; the extension recognises that request, answers it itself without sending it anywhere, and turns on **Hide like notifications**.
+2. **The ⋮ menu option.** YouTube builds each notification's ⋮ menu from the same notification list. The extension copies the menu's own **Hide this notification** entry and gives it the new text, so YouTube shows it like its other entries. When you choose it, YouTube removes that notification from the list and sends a "record interactions" request; the extension recognises that request, answers it in your browser instead of sending it to YouTube, and turns on **Hide like notifications**. YouTube may still send its own usual click-tracking log to youtube.com, as it does for any menu click.
 
 3. **Fixing the bell number.** YouTube asks its server for the bell count, and the server only returns a number, not which notifications it's counting. To work out how many of those are not likes, the extension:
    - remembers **the time you last opened the bell**, stored in your browser's `localStorage` for youtube.com.
@@ -72,6 +72,7 @@ The extension isn't on the Chrome Web Store (yet), so you install it manually:
 
 ## Known limitations
 
+- **The ⋮ menu option is always in English** ("Hide all like notifications"), even when YouTube's menu is in another language.
 - **It may affect your notification "seen" status on other devices** (only while **Hide like notifications** is on). To calculate the bell number, the extension loads your notification list in the background. YouTube may treat that as you having opened the bell, so the badge on your phone or other devices could clear without you opening it there.
 - **Opening the bell on another device isn't detected.** If you check your notifications on your phone, the desktop badge may keep showing the old number until you open the bell on desktop once. It never shows more than YouTube's own number, though.
 - **The bell number may not update while a page stays open** if YouTube changes the badge without asking its server for a new count. Reloading the page fixes it. The same applies right after turning **Hide like notifications** on or off: it takes effect the next time the bell updates or you open it.
@@ -112,7 +113,7 @@ Errors show in red and are always logged. Each one means the extension stepped a
 
 If YouTube misbehaves, turn the extension off in `chrome://extensions` and **reload the YouTube tab**. Tabs that were already open keep the extension running until they're reloaded.
 
-**Red errors that mention `fetch-interceptor.js`** but don't start with `[YT-HLN]` (for example `googlevideo.com/videoplayback … 403` or a blocked `google.com/pagead` request) are YouTube's own requests failing, not the extension's. The extension sits in front of every request the page makes, so Chrome names its file as the last script before the request. It passes those requests through untouched. Turn the extension off and reload: the same errors stay, now pointing to YouTube's own scripts.
+**Red errors that mention `fetch-interceptor.js`** but don't start with `[YT-HLN]` (for example `googlevideo.com/videoplayback … 403` or a blocked `google.com/pagead` request) are YouTube's own requests failing, not the extension's. The extension sits in front of every request the page makes, so Chrome names its file as the last script before the request. It passes those requests through untouched; the only request it answers itself, in your browser, is the click on its own **Hide all like notifications** menu option. Turn the extension off and reload: the same errors stay, now pointing to YouTube's own scripts.
 
 **Reporting a problem:** click the extension's icon, then **Report an issue**. It opens a bug report on GitHub with the extension version, Chrome version and saved extension errors already filled in, for you to review. You can also [open a bug report](https://github.com/FacundoSoler/hide-like-notifications-for-youtube/issues/new?template=bug_report.yml) directly and paste the `[YT-HLN]` lines. Please remove anything personal before submitting.
 

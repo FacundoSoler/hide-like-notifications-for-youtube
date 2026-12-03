@@ -31,7 +31,7 @@
     if (url.includes(YOUTUBE_API_PATH)) {
       rememberYouTubeHeaders(input, init);
     }
-    if (await isOurMenuClick(url, input, init)) return turnOnHidingLikes();
+    if (await isHideAllLikesClickSafely(url, input, init)) return turnOnHidingLikes();
 
     const youtubeResponse = await originalFetch.call(window, input, init);
     const handler = responseHandlers.find((x) => url.includes(x.path));
@@ -45,7 +45,7 @@
     }
   }
 
-  async function isOurMenuClick(url, input, init) {
+  async function isHideAllLikesClickSafely(url, input, init) {
     try {
       return await isHideAllLikesClick(url, input, init);
     } catch (error) {

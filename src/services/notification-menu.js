@@ -42,7 +42,6 @@
   function addOptionToMenu(notificationRenderer) {
     const menuItems = notificationRenderer.contextualMenu?.menuRenderer?.items;
     if (!Array.isArray(menuItems)) return false;
-    if (menuItems.some(isHideAllLikesOption)) return false;
 
     const hideNotificationItem = menuItems.find(isHideNotificationItem);
     if (!hideNotificationItem) return false;
@@ -51,24 +50,24 @@
     return true;
   }
 
-  function isHideAllLikesOption(menuItem) {
-    const interactionsEndpoint = menuItem?.menuServiceItemRenderer?.serviceEndpoint
-      ?.recordNotificationInteractionsEndpoint;
-    return interactionsEndpoint?.serializedInteractionsRequest === HIDE_ALL_LIKES_MARKER;
-  }
-
   function isHideNotificationItem(menuItem) {
     const menuServiceItem = menuItem?.menuServiceItemRenderer;
     const serviceEndpoint = menuServiceItem?.serviceEndpoint;
     if (!Array.isArray(menuServiceItem?.text?.runs)) return false;
     if (serviceEndpoint?.commandMetadata?.webCommandMetadata?.apiUrl !== RECORD_INTERACTIONS_PATH) return false;
-    return typeof serviceEndpoint.recordNotificationInteractionsEndpoint?.serializedInteractionsRequest === 'string';
+
+    const interactionsEndpoint = serviceEndpoint.recordNotificationInteractionsEndpoint;
+    if (typeof interactionsEndpoint?.serializedInteractionsRequest !== 'string') return false;
+    if (!Array.isArray(interactionsEndpoint.actions)) return false;
+    return interactionsEndpoint.actions.some((x) => x?.hideEnclosingAction);
   }
 
-  // hideEnclosingAction stays, so YouTube removes the clicked notification as feedback.
+  // hideEnclosingAction stays, so YouTube removes the clicked notification as feedback. Copied accessibility
+  // data would make screen readers announce "Hide this notification", so it goes; the visible text is read instead.
   function createHideAllLikesOption(hideNotificationItem) {
     const hideAllLikesOption = structuredClone(hideNotificationItem);
     const menuServiceItem = hideAllLikesOption.menuServiceItemRenderer;
+    delete menuServiceItem.accessibility;
     menuServiceItem.text.runs = [{ text: HIDE_ALL_LIKES_TEXT }];
     menuServiceItem.serviceEndpoint.recordNotificationInteractionsEndpoint.serializedInteractionsRequest =
       HIDE_ALL_LIKES_MARKER;
