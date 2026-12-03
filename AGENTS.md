@@ -2,7 +2,7 @@
 
 A small Chrome extension (Manifest V3) that hides YouTube's "You got N likes" notifications and leaves them
 out of the number on the notification bell. Replies, comments and uploads stay. It runs only on
-`https://www.youtube.com/*`, has no server, no popup and no Chrome `permissions`, and is plain JavaScript
+`https://www.youtube.com/*`, has no server, no options page and no Chrome `permissions`, and is plain JavaScript
 with no dependencies and no build step.
 
 ## Commands
@@ -93,9 +93,13 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 
 ## Architecture: what isn't obvious from the tree
 
-- One content script (see `src/manifest.json`): `services/` + `interceptors/` run in YouTube's own page
+- Page scripts (see `src/manifest.json`): `services/` + `interceptors/` run in YouTube's own page
   (`"world": "MAIN"`) at `document_start`, so they can wrap `window.fetch` before YouTube's scripts load.
   There is deliberately no second, DOM-based way of hiding likes (D-026).
+- Error reporting (#4, D-035): page scripts can't use `chrome.*`, so `logError` also fires a `yt-hln:error` page event.
+  `bridge/error-relay.js` (isolated world) keeps the last 20 in memory and answers the popup; `background/error-badge.js`
+  sets the per-tab "!" badge. The event name is duplicated in `logger.js` and `error-relay.js`: keep them identical.
+  `logError` runs inside fail-open catch blocks, so it must never throw.
 - **No import/export in content scripts** (D-023): `manifest.json` lists the MAIN-world files in load order.
   `services/logger.js` creates `window.hideLikeNotifications`, and every later file adds its functions to it
   (`hideLikeNotifications.youtubeApi = { … }`). A file can only use what loads before it, so keep the list in order.

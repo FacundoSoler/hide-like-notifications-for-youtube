@@ -289,3 +289,8 @@ up implementation and code paths branching becomes more transparent and easy to 
 **Date:** 2026-12-03 · **Status:** Accepted
 **Decision:** `.github/workflows/test.yml` runs `npm ci` and `npm test` on Node 20 for every pull request and every push to `main`. It only reads the repository: no secrets, no deployment.
 **Why:** the maintainer asked whether CI makes sense for an extension that isn't a hosted app. It does: it checks every PR before the maintainer reviews or merges it, and it's free for public repositories. In the maintainer's words: "If so, that would be good."
+
+## D-035 · Issue #4: in-tab error list, "!" badge and a pre-filled Report button
+**Date:** 2026-12-03 · **Status:** Accepted
+**Decision:** errors stay in the user's browser. `logError` announces each error as a page event; an isolated-world relay keeps the last 20 in the tab's memory (no new storage key), a background service worker shows a per-tab "!" badge, and a minimal popup lists the errors with **Report an issue**, which opens the GitHub bug form pre-filled with versions and error lines. No permissions are added. The popup is built inside #4; #7 adds feature toggles to it later.
+**Why:** the maintainer chose option A over remote error tracking (breaks the README privacy promise) and an automated watchdog (needs a signed-in test account, fragile). GitHub emails the maintainer about each new issue, which covers "email when it breaks". In the maintainer's words: "We can engineer something more complex later on."
