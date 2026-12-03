@@ -23,13 +23,24 @@ Both are **off by default**. Click the extension's icon and turn on **Hide all L
 
 That's all. There's no options page, no account, and no tracking. Besides that one switch, the small popup only shows how many extension errors happened, with a button to report them, and a link to star the project on GitHub.
 
-## What it does NOT do
+## Installation
 
-- **It doesn't collect anything.** No analytics, no telemetry, no usage stats.
-- **It doesn't send your data anywhere.** The extension has no server. Nothing is sent to the developer or to any third party. The popup's **Report an issue on GitHub** button only opens a pre-filled bug report on GitHub in a new tab; nothing is sent unless you review it and submit it there yourself. **Star on GitHub** only opens the project's GitHub page in a new tab.
-- **It doesn't touch videos, ads, playback, comments, or your account settings.**
-- **It doesn't read your passwords, cookies, history, or other sites.** It only runs on `www.youtube.com`.
-- **It asks for one Chrome permission, `storage`, and nothing else.** It's used only to save the **Hide all LIKES notifications** switch, so the popup can change it from any tab. Chrome shows no warning for it, because it gives no access to your data or the sites you visit. Check `manifest.json`: it doesn't use `tabs`, `cookies`, `webRequest`, or anything similar.
+The extension isn't on the Chrome Web Store (yet), so you install it manually:
+
+1. Download the latest `.zip` from the **Releases** page of this repository and unzip it.
+2. Open `chrome://extensions` in Chrome.
+3. Turn on **Developer mode** (top right corner).
+4. Click **Load unpacked** and select the unzipped `yt-hide-like-notifications` folder.
+5. Reload any open YouTube tabs.
+6. Click the extension's icon and turn on **Hide all LIKES notifications**. (Pin the extension from Chrome's puzzle-piece menu to keep the icon visible.)
+
+**Updating:** download the new release, replace the old folder, then click the reload icon on the extension's card in `chrome://extensions`.
+
+**Uninstalling:** click **Remove** on the extension's card in `chrome://extensions`.
+
+## Privacy
+
+No tracking and no server: it only runs on youtube.com, only talks to youtube.com, and never sends your data anywhere else. Its one permission, `storage`, just saves the on/off switch.
 
 ## How it works (for the curious)
 
@@ -57,21 +68,6 @@ Four values in youtube.com's `localStorage`, on your computer only. The switch i
 
 You can delete them at any time by clearing site data for youtube.com.
 
-## Installation
-
-The extension isn't on the Chrome Web Store (yet), so you install it manually:
-
-1. Download the latest `.zip` from the **Releases** page of this repository and unzip it.
-2. Open `chrome://extensions` in Chrome.
-3. Turn on **Developer mode** (top right corner).
-4. Click **Load unpacked** and select the unzipped `yt-hide-like-notifications` folder.
-5. Reload any open YouTube tabs.
-6. Click the extension's icon and turn on **Hide all LIKES notifications**. (Pin the extension from Chrome's puzzle-piece menu to keep the icon visible.)
-
-**Updating:** download the new release, replace the old folder, then click the reload icon on the extension's card in `chrome://extensions`.
-
-**Uninstalling:** click **Remove** on the extension's card in `chrome://extensions`.
-
 ## Known limitations
 
 - **It may affect your notification "seen" status on other devices** (only while **Hide all LIKES notifications** is on). To calculate the bell number, the extension loads your notification list in the background. YouTube may treat that as you having opened the bell, so the badge on your phone or other devices could clear without you opening it there.
@@ -79,6 +75,23 @@ The extension isn't on the Chrome Web Store (yet), so you install it manually:
 - **The bell number may not update while a page stays open** if YouTube changes the badge without asking its server for a new count. Reloading the page fixes it. The same applies right after turning **Hide all LIKES notifications** on or off: it takes effect the next time the bell updates or you open it.
 - **YouTube changes its site often.** If YouTube changes how notifications work, the extension may stop working until it's updated. If anything goes wrong, YouTube's original notifications and bell number come through unchanged, and the extension logs an error (see Troubleshooting). The extension never blocks or breaks the page: if loading your notification list takes longer than 5 seconds, it gives up and YouTube's own bell number is shown.
 - **Desktop Chrome only** (`www.youtube.com`). Not the YouTube mobile site or apps.
+
+## Troubleshooting
+
+Open DevTools on YouTube (`F12` → **Console**) and filter by `[YT-HLN]`. The extension logs each step, for example:
+
+```
+[YT-HLN] bell: YouTube says 12, showing 2
+[YT-HLN] removed 8 like notification(s) from the list
+```
+
+Errors show in red and are always logged. Each one means the extension stepped aside and YouTube's original data was used. A slow or dropped connection only shows a yellow `[YT-HLN]` warning: the next bell update fixes it, so it isn't saved or reported. A red **!** on the extension's icon means extension errors were saved: click the icon to report or clear them. YouTube keeps working normally either way.
+
+If YouTube misbehaves, turn the extension off in `chrome://extensions` and **reload the YouTube tab**. Tabs that were already open keep the extension running until they're reloaded.
+
+**Red errors that mention `fetch-interceptor.js`** but don't start with `[YT-HLN]` (for example `googlevideo.com/videoplayback … 403` or a blocked `google.com/pagead` request) are YouTube's own requests failing, not the extension's. The extension sits in front of every request the page makes, so Chrome names its file as the last script before the request. It passes those requests through untouched. Turn the extension off and reload: the same errors stay, now pointing to YouTube's own scripts.
+
+**Reporting a problem:** click the extension's icon, then **Report an issue on GitHub**. It opens a bug report on GitHub with the extension version, Chrome version and saved extension errors already filled in, for you to review. You can also [open a bug report](https://github.com/FacundoSoler/hide-like-notifications-for-youtube/issues/new?template=bug_report.yml) directly and paste the `[YT-HLN]` lines. Please remove anything personal before submitting.
 
 ## Files
 
@@ -99,23 +112,6 @@ All files are in `src/`.
 | `popup/` | The popup: the **Hide all LIKES notifications** switch, **Star on GitHub**, the number of extension errors, **Report an issue on GitHub** and **Clear errors**. |
 
 The whole extension is a few hundred lines of plain JavaScript with no dependencies and no build step. You're encouraged to read it before installing.
-
-## Troubleshooting
-
-Open DevTools on YouTube (`F12` → **Console**) and filter by `[YT-HLN]`. The extension logs each step, for example:
-
-```
-[YT-HLN] bell: YouTube says 12, showing 2
-[YT-HLN] removed 8 like notification(s) from the list
-```
-
-Errors show in red and are always logged. Each one means the extension stepped aside and YouTube's original data was used. A slow or dropped connection only shows a yellow `[YT-HLN]` warning: the next bell update fixes it, so it isn't saved or reported. A red **!** on the extension's icon means extension errors were saved: click the icon to report or clear them. YouTube keeps working normally either way.
-
-If YouTube misbehaves, turn the extension off in `chrome://extensions` and **reload the YouTube tab**. Tabs that were already open keep the extension running until they're reloaded.
-
-**Red errors that mention `fetch-interceptor.js`** but don't start with `[YT-HLN]` (for example `googlevideo.com/videoplayback … 403` or a blocked `google.com/pagead` request) are YouTube's own requests failing, not the extension's. The extension sits in front of every request the page makes, so Chrome names its file as the last script before the request. It passes those requests through untouched. Turn the extension off and reload: the same errors stay, now pointing to YouTube's own scripts.
-
-**Reporting a problem:** click the extension's icon, then **Report an issue on GitHub**. It opens a bug report on GitHub with the extension version, Chrome version and saved extension errors already filled in, for you to review. You can also [open a bug report](https://github.com/FacundoSoler/hide-like-notifications-for-youtube/issues/new?template=bug_report.yml) directly and paste the `[YT-HLN]` lines. Please remove anything personal before submitting.
 
 ## Development
 
