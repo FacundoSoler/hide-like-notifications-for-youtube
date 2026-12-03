@@ -72,7 +72,7 @@ The extension isn't on the Chrome Web Store (yet), so you install it manually:
 
 ## Known limitations
 
-- **The ⋮ menu option is always in English** ("Hide all like notifications"), even when YouTube's menu is in another language.
+- **The ⋮ menu option is always in English** ("Hide all like notifications"), even when YouTube's menu is in another language. It may be translated later if users ask for it.
 - **It may affect your notification "seen" status on other devices** (only while **Hide like notifications** is on). To calculate the bell number, the extension loads your notification list in the background. YouTube may treat that as you having opened the bell, so the badge on your phone or other devices could clear without you opening it there.
 - **Opening the bell on another device isn't detected.** If you check your notifications on your phone, the desktop badge may keep showing the old number until you open the bell on desktop once. It never shows more than YouTube's own number, though.
 - **The bell number may not update while a page stays open** if YouTube changes the badge without asking its server for a new count. Reloading the page fixes it. The same applies right after turning **Hide like notifications** on or off: it takes effect the next time the bell updates or you open it.

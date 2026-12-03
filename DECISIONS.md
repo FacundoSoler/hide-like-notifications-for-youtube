@@ -319,3 +319,8 @@ up implementation and code paths branching becomes more transparent and easy to 
 **Date:** 2026-12-03 · **Status:** Accepted
 **Decision:** `countNewNonLikeNotifications` returns `Math.min(newNonLikeCount, youtubeUnseenCount)`.
 **Why:** bell opens on other devices don't reach the extension, so after a long gap the saved open time can be weeks old and the recount can show far more than YouTube's own count, which is impossible (non-like unseen notifications can't outnumber all unseen ones). A reviewer flagged it; the maintainer agreed to the one-line cap since it's minor and can't break anything: "add it if it's minor and won't break our app."
+
+## D-041 · The "Hide all like notifications" menu option stays in English for now
+**Date:** 2026-12-03 · **Status:** Accepted
+**Decision:** the ⋮ menu option's text is always "Hide all like notifications", whatever language YouTube shows. It gets translated only if users ask for it. The README lists this under Known limitations.
+**Why:** in the maintainer's words: "Language i'll stick to English for now unless users ask."

@@ -16,26 +16,15 @@
   const HIDE_ALL_LIKES_MARKER = 'yt-hln:hide-all-likes';
   const HIDE_ALL_LIKES_TEXT = 'Hide all like notifications';
 
-  const { isLikeNotification } = window.hideLikeNotifications.notificationsParser;
+  const { forEachNotificationListItem, isLikeNotification } = window.hideLikeNotifications.notificationsParser;
 
   function addHideAllLikesOption(responseBody) {
     let addedCount = 0;
-
-    (function addToNode(node) {
-      if (Array.isArray(node)) {
-        node.forEach(addToNode);
-        return;
+    forEachNotificationListItem(responseBody, (listItem) => {
+      if (isLikeNotification(listItem) && addOptionToMenu(listItem.notificationRenderer)) {
+        addedCount++;
       }
-      if (!node || typeof node !== 'object') return;
-      if (isLikeNotification(node)) {
-        if (addOptionToMenu(node.notificationRenderer)) {
-          addedCount++;
-        }
-        return;
-      }
-      Object.values(node).forEach(addToNode);
-    })(responseBody);
-
+    });
     return addedCount;
   }
 

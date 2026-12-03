@@ -120,6 +120,46 @@ describe('parseNotificationsPage', () => {
   });
 });
 
+describe('forEachNotificationListItem', () => {
+  it('visits every notification and "load more" marker in order, with the list that holds it', () => {
+    const responseBody = notificationsPageBody({
+      notifications: [{ sentAt: SENT_AT }, { sentAt: SENT_AT + 1, isLike: true }],
+      nextPageToken: 'next-page',
+    });
+    const list = responseBody.onResponseReceivedActions[0].appendContinuationItemsAction.continuationItems;
+    const visits = [];
+
+    notificationsParser.forEachNotificationListItem(responseBody, (listItem, parentList) => {
+      visits.push({ listItem, parentList });
+    });
+
+    expect(visits).toEqual(list.map((listItem) => ({ listItem, parentList: list })));
+  });
+
+  it('passes null as the list for an item that is not inside an array', () => {
+    const notification = notificationItem({ sentAt: SENT_AT });
+    const parentLists = [];
+
+    notificationsParser.forEachNotificationListItem({ wrapper: notification }, (listItem, parentList) => {
+      parentLists.push(parentList);
+    });
+
+    expect(parentLists).toEqual([null]);
+  });
+
+  it('does not go inside a notification, and ignores everything else', () => {
+    const notification = notificationItem({ sentAt: SENT_AT });
+    notification.notificationRenderer.nested = [notificationItem({ sentAt: SENT_AT + 1 })];
+    const visitedItems = [];
+
+    notificationsParser.forEachNotificationListItem([null, 'text', 42, { other: [] }, notification], (listItem) => {
+      visitedItems.push(listItem);
+    });
+
+    expect(visitedItems).toEqual([notification]);
+  });
+});
+
 describe('removeLikes', () => {
   it('removes consecutive likes and keeps replies and the continuation item', () => {
     const responseBody = notificationsPageBody({

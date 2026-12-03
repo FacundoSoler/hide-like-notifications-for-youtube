@@ -33,28 +33,36 @@
     const notifications = [];
     let nextPageToken = null;
 
-    (function collectFromNode(node) {
-      if (Array.isArray(node)) {
-        node.forEach(collectFromNode);
-        return;
-      }
-      if (!node || typeof node !== 'object') return;
-      if (node.notificationRenderer) {
+    forEachNotificationListItem(responseBody, (listItem) => {
+      if (listItem.notificationRenderer) {
         notifications.push({
-          sentAt: getSentAt(node.notificationRenderer),
-          isLike: isLikeNotification(node),
+          sentAt: getSentAt(listItem.notificationRenderer),
+          isLike: isLikeNotification(listItem),
         });
         return;
       }
-      if (node.continuationItemRenderer) {
-        nextPageToken = node.continuationItemRenderer.continuationEndpoint
-          ?.continuationCommand?.token || nextPageToken;
-        return;
-      }
-      Object.values(node).forEach(collectFromNode);
-    })(responseBody);
+      nextPageToken = listItem.continuationItemRenderer.continuationEndpoint
+        ?.continuationCommand?.token || nextPageToken;
+    });
 
     return { notifications, nextPageToken };
+  }
+
+  // Calls callback(listItem, list) for every notification and "load more" marker in a response, in order.
+  // list is the array holding the item, or null. The walk doesn't go inside the items themselves.
+  function forEachNotificationListItem(responseBody, callback) {
+    (function visitNode(node, parentList) {
+      if (Array.isArray(node)) {
+        node.forEach((entry) => visitNode(entry, node));
+        return;
+      }
+      if (!node || typeof node !== 'object') return;
+      if (node.notificationRenderer || node.continuationItemRenderer) {
+        callback(node, parentList);
+        return;
+      }
+      Object.values(node).forEach((value) => visitNode(value, null));
+    })(responseBody, null);
   }
 
   function getSentAt(notificationRenderer) {
@@ -66,27 +74,17 @@
     return sentAt;
   }
 
+  // Likes are collected first and removed afterwards, so no list changes while it's being walked.
   function removeLikes(responseBody) {
-    let removedCount = 0;
-
-    (function removeLikesFromNode(node) {
-      if (Array.isArray(node)) {
-        for (let index = node.length - 1; index >= 0; index--) {
-          if (isLikeNotification(node[index])) {
-            node.splice(index, 1);
-            removedCount++;
-            continue;
-          }
-          removeLikesFromNode(node[index]);
-        }
-        return;
+    const likesToRemove = [];
+    forEachNotificationListItem(responseBody, (listItem, list) => {
+      if (list && isLikeNotification(listItem)) {
+        likesToRemove.push({ listItem, list });
       }
-      if (node && typeof node === 'object') {
-        Object.values(node).forEach(removeLikesFromNode);
-      }
-    })(responseBody);
+    });
 
-    return removedCount;
+    likesToRemove.forEach(({ listItem, list }) => list.splice(list.indexOf(listItem), 1));
+    return likesToRemove.length;
   }
 
   function isLikeNotification(node) {
@@ -98,6 +96,7 @@
     isBellListOpened,
     findUnseenCountAction,
     parseNotificationsPage,
+    forEachNotificationListItem,
     removeLikes,
     isLikeNotification,
   };
