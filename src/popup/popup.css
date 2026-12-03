@@ -6,6 +6,7 @@ body {
   color: #f1f1f1;
   background: #0f0f0f;
   color-scheme: dark;
+  text-align: center;
 }
 
 h1 {
@@ -26,6 +27,7 @@ h1 {
 .setting {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   font-weight: 600;
   cursor: pointer;
@@ -49,6 +51,7 @@ hr {
 
 .actions {
   display: flex;
+  justify-content: center;
   gap: 8px;
 }
 
@@ -56,30 +59,24 @@ hr {
   padding: 6px 12px;
   border: none;
   border-radius: 16px;
-  background: #f1f1f1;
-  color: #0f0f0f;
+  background: #272727;
+  color: #f1f1f1;
   font: inherit;
   text-decoration: none;
   cursor: pointer;
 }
 
 .button:hover {
-  background: #d9d9d9;
-}
-
-.button.secondary {
-  background: #272727;
-  color: #f1f1f1;
-}
-
-.button.secondary:hover {
   background: #3f3f3f;
 }
 
-.star {
+.icon-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.star {
   margin-top: 12px;
 }
 

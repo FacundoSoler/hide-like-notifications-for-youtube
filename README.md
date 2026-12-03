@@ -22,7 +22,7 @@ That's all. There's no options page, no account, and no tracking. Besides that o
 ## What it does NOT do
 
 - **It doesn't collect anything.** No analytics, no telemetry, no usage stats.
-- **It doesn't send your data anywhere.** The extension has no server. Nothing is sent to the developer or to any third party. The popup's **Report an issue** button only opens a pre-filled bug report on GitHub in a new tab; nothing is sent unless you review it and submit it there yourself. **Star on GitHub** only opens the project's GitHub page in a new tab.
+- **It doesn't send your data anywhere.** The extension has no server. Nothing is sent to the developer or to any third party. The popup's **Report an issue on GitHub** button only opens a pre-filled bug report on GitHub in a new tab; nothing is sent unless you review it and submit it there yourself. **Star on GitHub** only opens the project's GitHub page in a new tab.
 - **It doesn't touch videos, ads, playback, comments, or your account settings.**
 - **It doesn't read your passwords, cookies, history, or other sites.** It only runs on `www.youtube.com`.
 - **It doesn't ask for any special Chrome permissions.** Check `manifest.json`: there's no `permissions` entry. It doesn't use `tabs`, `storage`, `cookies`, `webRequest`, or anything similar.
@@ -92,7 +92,7 @@ All files are in `src/`.
 | `bridge/settings-relay.js` | Saves the popup's **Hide like notifications** switch in youtube.com's `localStorage`, where the page scripts read it. |
 | `bridge/error-relay.js` | Saves the extension's errors for the popup (the page scripts can't talk to the extension directly). |
 | `background/error-badge.js` | Shows a red **!** on the extension's icon while extension errors are saved. |
-| `popup/` | The popup: the **Hide like notifications** switch, the number of extension errors, **Report an issue**, **Clear errors** and **Star on GitHub**. |
+| `popup/` | The popup: the **Hide like notifications** switch, the number of extension errors, **Report an issue on GitHub**, **Clear errors** and **Star on GitHub**. |
 
 The whole extension is a few hundred lines of plain JavaScript with no dependencies and no build step. You're encouraged to read it before installing.
 
@@ -111,7 +111,7 @@ If YouTube misbehaves, turn the extension off in `chrome://extensions` and **rel
 
 **Red errors that mention `fetch-interceptor.js`** but don't start with `[YT-HLN]` (for example `googlevideo.com/videoplayback … 403` or a blocked `google.com/pagead` request) are YouTube's own requests failing, not the extension's. The extension sits in front of every request the page makes, so Chrome names its file as the last script before the request. It passes those requests through untouched. Turn the extension off and reload: the same errors stay, now pointing to YouTube's own scripts.
 
-**Reporting a problem:** click the extension's icon, then **Report an issue**. It opens a bug report on GitHub with the extension version, Chrome version and saved extension errors already filled in, for you to review. You can also [open a bug report](https://github.com/FacundoSoler/hide-like-notifications-for-youtube/issues/new?template=bug_report.yml) directly and paste the `[YT-HLN]` lines. Please remove anything personal before submitting.
+**Reporting a problem:** click the extension's icon, then **Report an issue on GitHub**. It opens a bug report on GitHub with the extension version, Chrome version and saved extension errors already filled in, for you to review. You can also [open a bug report](https://github.com/FacundoSoler/hide-like-notifications-for-youtube/issues/new?template=bug_report.yml) directly and paste the `[YT-HLN]` lines. Please remove anything personal before submitting.
 
 ## Development
 
