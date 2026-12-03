@@ -41,7 +41,7 @@
       if (!node || typeof node !== 'object') return;
       if (node.notificationRenderer) {
         notifications.push({
-          sentAt: Math.floor(Number(node.notificationRenderer.notificationId) / 1000) || 0,
+          sentAt: getSentAt(node.notificationRenderer),
           isLike: isLikeNotification(node),
         });
         return;
@@ -55,6 +55,15 @@
     })(responseBody);
 
     return { notifications, nextPageToken };
+  }
+
+  function getSentAt(notificationRenderer) {
+    const sentAt = Math.floor(Number(notificationRenderer.notificationId) / 1000);
+    // Without a send time the bell can't be counted; failing lets YouTube's own number through.
+    if (!Number.isFinite(sentAt) || sentAt <= 0) {
+      throw new Error(`notification has no usable send time (notificationId: ${notificationRenderer.notificationId})`);
+    }
+    return sentAt;
   }
 
   function removeLikes(responseBody) {

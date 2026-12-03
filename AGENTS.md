@@ -13,6 +13,7 @@ There is nothing to build. The extension is the `src/` folder.
 - After a change: click the reload icon on the extension's card, then reload the YouTube tab.
   The extension wraps `fetch` at `document_start`, so a tab that was already open keeps the old code.
 - Logs: DevTools → Console, filter by `[YT-HLN]`. `DEBUG` in `src/services/logger.js` turns them on and off.
+- Tests: `npm install` once, then `npm test` (Vitest, a dev-only dependency; `package.json` is never part of the extension).
 - Release: zip the **contents** of `src/` (not the repo) and attach the zip to a GitHub Release.
   Never commit zips.
 
@@ -77,11 +78,13 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 
 ## Testing
 
-- Stack: **Vitest** (D-012). It is **not set up yet**: there is no `package.json` and no test folder.
-  - Setting it up is its own task (dev dependencies, loading the `services/` files in tests),
-    so ask the maintainer before starting it.
+- Stack: **Vitest 4** (D-012, D-031), `environment: node`. Vitest 5 needs Node 22+; the maintainer's machine has Node 20.
+- `test/helpers/load-extension.js` runs the `src/` files with `new Function('window', 'localStorage', code)`
+  in manifest order against a fake page. `test/helpers/fake-youtube.js` is a fake youtube.com that answers YouTube's
+  requests and the extension's background ones. Reload the extension per test: module state persists.
+- Fake timers don't control `AbortSignal.timeout`. Tests replace it with `vi.spyOn(AbortSignal, 'timeout')`.
 - Every bug fix ships with tests in the same commit, covering the bug and its edge cases.
-  Until Vitest is set up, ask the maintainer before a fix lands without tests.
+  Check that the new tests fail on the old code.
 - Every new public behaviour needs tests.
 - Test against saved JSON responses, never against the live site or a real account.
 - Never commit HAR captures as fixtures. They contain session data (see Gotchas). Strip a response down
@@ -101,6 +104,9 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
     Replies have no `icon` field at all. This check is language-independent.
   - `notification/get_unseen_count`: this response is only a number. To replace it, `services/bell-counter.js`
     loads the notification list itself and counts non-LIKE items sent since the bell was last opened.
+    YouTube's response waits for that recount, so the whole recount has a 5-second limit (`RECOUNT_TIME_LIMIT_MS`).
+- Data we can't use (an empty list, a notification without a send time) throws instead of counting 0.
+  The `try` in `interceptFetch` then logs it and hands YouTube its own number (D-032).
 - Facts the bell count relies on (from HAR captures of the real site):
   - `notificationId` is the time the notification was sent, in microseconds. `notifications-parser.js` converts it
     to milliseconds; every time in the code is milliseconds since epoch, like `Date.now()`.

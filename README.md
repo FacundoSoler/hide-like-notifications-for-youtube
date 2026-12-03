@@ -66,7 +66,7 @@ The extension isn't on the Chrome Web Store (yet), so you install it manually:
 - **It may affect your notification "seen" status on other devices.** To calculate the bell number, the extension loads your notification list in the background. YouTube may treat that as you having opened the bell, so the badge on your phone or other devices could clear without you opening it there.
 - **Opening the bell on another device isn't detected.** If you check your notifications on your phone, the desktop badge may keep showing the old number until you open the bell on desktop once.
 - **The bell number may not update while a page stays open** if YouTube changes the badge without asking its server for a new count. Reloading the page fixes it.
-- **YouTube changes its site often.** If YouTube changes how notifications work, the extension may stop working until it's updated. If anything goes wrong, YouTube's original notifications and bell number come through unchanged. The extension never blocks or breaks the page.
+- **YouTube changes its site often.** If YouTube changes how notifications work, the extension may stop working until it's updated. If anything goes wrong, YouTube's original notifications and bell number come through unchanged, and the extension logs an error (see Troubleshooting). The extension never blocks or breaks the page: if loading your notification list takes longer than 5 seconds, it gives up and YouTube's own bell number is shown.
 - **Desktop Chrome only** (`www.youtube.com`). Not the YouTube mobile site or apps.
 
 ## Files
@@ -94,7 +94,22 @@ Open DevTools on YouTube (`F12` → **Console**) and filter by `[YT-HLN]`. The e
 [YT-HLN] removed 8 like notification(s) from the list
 ```
 
-When opening an issue, please include those lines.
+Errors show in red and are always logged. Each one means the extension stepped aside and YouTube's original data was used.
+
+If YouTube misbehaves, turn the extension off in `chrome://extensions` and **reload the YouTube tab**. Tabs that were already open keep the extension running until they're reloaded.
+
+**Reporting a problem:** [open a bug report](https://github.com/FacundoSoler/hide-like-notifications-for-youtube/issues/new?template=bug_report.yml) and paste the `[YT-HLN]` lines. Please remove anything personal from them first.
+
+## Development
+
+The extension itself has no dependencies. The tests use [Vitest](https://vitest.dev/), a development-only tool that is never part of the extension:
+
+```
+npm install
+npm test
+```
+
+The tests load the files in `src/` in the order `manifest.json` lists them, against a fake youtube.com (`test/helpers/`).
 
 ## Disclaimer
 

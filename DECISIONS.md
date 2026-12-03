@@ -263,3 +263,24 @@ up implementation and code paths branching becomes more transparent and easy to 
 
 **Why:** `Refs #N` only adds a mention to the issue's history; it doesn't link the PR. The maintainer wants PRs linked, "but only if we can link multiple PRs to a single issue" (GitHub allows up to 10), and "I always close issues manually doing a manual review step and moving issues on the Project board".
 **Alternatives:** linking from the issue sidebar by hand (manual work for the maintainer; there is no API for it).
+
+## D-031 · Vitest 4 is set up as a development-only dependency
+**Date:** 2026-12-03 · **Status:** Accepted · Implements D-012
+**Decision:** `package.json` holds Vitest 4 as the only devDependency, with `npm test`. Tests run the real `src/` files in manifest order against a fake youtube.com. The extension itself keeps no dependencies and no build step.
+**Why:** the maintainer asked for Vitest tests as part of issue #3 ("add Vitests (I thought we had already done this)"). Vitest 5 requires Node 22+, and the maintainer's machine has Node 20.
+**Alternatives:** Vitest 5 (needs a Node upgrade); jsdom (not needed: Node 20 has `fetch`, `Request`, `Response` and `Headers`).
+
+## D-032 · Graceful errors: the extension steps aside, YouTube's data goes through
+**Date:** 2026-12-03 · **Status:** Accepted · Refines D-004
+**Decision:**
+- The background recount has one 5-second limit, because YouTube's own bell request waits for it.
+- Data the extension can't use (an empty list while YouTube reports unseen items, a notification without a send time, an unrecognised bell count response) is logged as an error and YouTube's own data is used, instead of quietly showing 0.
+- When the bell is opened during a recount, the recount uses the new open time.
+
+**Why:** issue #3, in the maintainer's words: "Priority number 1 is Youtube's default behaviour and functionality NEVER breaks, we'd rather have our extension fail than block the user from using Youtube properly." Three audit agents and three reviewers found a stuck background request could hold YouTube's bell request forever, and that some bad data silently showed 0.
+**Alternatives:** a timeout per request (up to 20 s over 4 pages); a timer only in the interceptor (left the shared recount stuck).
+
+## D-033 · Bug reports use a GitHub issue form; the popup's Report button waits for #7
+**Date:** 2026-12-03 · **Status:** Accepted
+**Decision:** `.github/ISSUE_TEMPLATE/bug_report.yml` is the bug report form, linked from the README. The Report button comes with the popup in issue #7, which will pre-fill the version fields through the URL (`?template=bug_report.yml&extension-version=…`).
+**Why:** the maintainer chose the pre-filled template, and chose to wait for #7 rather than add a popup now.

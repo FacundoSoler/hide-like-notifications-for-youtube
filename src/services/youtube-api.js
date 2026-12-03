@@ -13,13 +13,13 @@
   const { logError } = window.hideLikeNotifications.logger;
   let lastYouTubeHeaders = null;
 
-  async function getNotificationsPage(nextPageToken) {
+  async function getNotificationsPage(nextPageToken, abortSignal) {
     const pageSelector = nextPageToken ? { continuation: nextPageToken } : { browseId: NOTIFICATIONS_INBOX_ID };
-    const responseBody = await postBrowseRequest(pageSelector);
+    const responseBody = await postBrowseRequest(pageSelector, abortSignal);
     return parseNotificationsPage(responseBody);
   }
 
-  async function postBrowseRequest(requestBody) {
+  async function postBrowseRequest(requestBody, abortSignal) {
     // ytcfg is the configuration object YouTube's page keeps; INNERTUBE_* are its key names.
     const youtubeConfig = window.ytcfg;
     const clientContext = youtubeConfig?.get?.('INNERTUBE_CONTEXT');
@@ -32,6 +32,7 @@
       credentials: 'same-origin',
       headers: buildRequestHeaders(),
       body: JSON.stringify({ context: clientContext, ...requestBody }),
+      signal: abortSignal,
     });
     if (!response.ok) {
       throw new Error(`browse HTTP ${response.status}`);
