@@ -19,7 +19,7 @@
     },
     {
       "matches": ["https://www.youtube.com/*"],
-      "js": ["bridge/error-relay.js"],
+      "js": ["bridge/error-relay.js", "bridge/settings-relay.js"],
       "run_at": "document_start"
     }
   ],

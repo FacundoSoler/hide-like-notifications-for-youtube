@@ -59,7 +59,9 @@
     const newNonLikeCount = newNotifications.filter((notification) => !notification.isLike).length;
     log(`fetched ${notifications.length} notifications; ${newNotifications.length} new since last open; `
       + `${newNotifications.length - newNonLikeCount} are likes; showing ${newNonLikeCount}`);
-    return newNonLikeCount;
+    // Bell opens on other devices don't reach us, so the saved open time can be old. Non-like unseen notifications
+    // can never outnumber all unseen ones, so YouTube's count is a hard upper limit.
+    return Math.min(newNonLikeCount, youtubeUnseenCount);
   }
 
   async function getRecentNotifications(youtubeUnseenCount, lastBellOpenTime, abortSignal) {
@@ -104,6 +106,12 @@
     return oldestSentAt - 1;
   }
 
+  // While hiding is off, YouTube's number is shown and we make no background request, so a 0 from YouTube is real
+  // (e.g. read on the phone). Saving it keeps an old number of ours from coming back when hiding is turned on.
+  function followYouTubeCount(youtubeUnseenCount) {
+    saveBellCount(youtubeUnseenCount);
+  }
+
   function markBellAsOpened() {
     // Everything up to now counts as seen.
     saveLastBellOpenTime(Date.now());
@@ -111,5 +119,5 @@
     log('bell opened: count reset');
   }
 
-  window.hideLikeNotifications.bellCounter = { computeBellCount, markBellAsOpened };
+  window.hideLikeNotifications.bellCounter = { computeBellCount, markBellAsOpened, followYouTubeCount };
 })();

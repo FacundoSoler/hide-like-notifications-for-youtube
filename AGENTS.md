@@ -123,8 +123,13 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - Background requests reuse the headers YouTube just sent on its own `/youtubei/v1/` call, including its sign-in header.
   Don't add default header values: without the captured sign-in header the request can't succeed anyway (D-018).
 - State lives in youtube.com's `localStorage`: `yt-hln:lastOpenedAt` and `yt-hln:count` (`services/storage.js`),
-  and `yt-hln:errors` (`bridge/error-relay.js`, which can't reach `storage.js`). The README documents all three keys,
+  `yt-hln:hideLikes` (read there, saved by `bridge/settings-relay.js`) and `yt-hln:errors` (`bridge/error-relay.js`,
+  which can't reach `storage.js`). The README documents all four keys,
   so update its table if they change.
+- **"Hide like notifications" is off by default** (#7, D-038): `yt-hln:hideLikes` = `on`/`off`, missing = off. The popup asks
+  `bridge/settings-relay.js` to save it (the popup can't reach youtube.com's `localStorage`); `storage.isHidingLikesOn()` reads it.
+  While off, both handlers return YouTube's response untouched and no background request is made, but bell opens and
+  YouTube's own number (`followYouTubeCount`) are still saved, so the count is right once it's turned on. The key name is duplicated in `storage.js` and `settings-relay.js`.
 
 ## Gotchas
 
@@ -134,7 +139,7 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   on YouTube's side, so the user's phone bell can clear. The README documents this. Don't make it worse
   (for example by recounting more often) without asking.
 - **The README is a privacy promise.** It says: no `permissions`, requests only to youtube.com, nothing
-  stored beyond the three keys, no cookies read, no data sent anywhere. Any change that alters one of those (for example
+  stored beyond the four keys, no cookies read, no data sent anywhere. Any change that alters one of those (for example
   `chrome.storage`, which needs the `storage` permission) must update the README in the same commit.
 - **Name mismatch:** `manifest.json` says "YouTube - Hide Like Notifications". The README and repo say
   "Hide Like Notifications for YouTube". The final name is undecided. Don't rename anything without asking.

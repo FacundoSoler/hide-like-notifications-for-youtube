@@ -1,10 +1,11 @@
-// The README promises exactly two localStorage keys, and a broken localStorage must never break YouTube.
+// The README documents every localStorage key, and a broken localStorage must never break YouTube.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createLocalStorage, loadExtension } from './helpers/load-extension.js';
 
 const LAST_BELL_OPEN_TIME_KEY = 'yt-hln:lastOpenedAt';
 const BELL_COUNT_KEY = 'yt-hln:count';
+const HIDE_LIKES_KEY = 'yt-hln:hideLikes';
 const STORAGE_FILES = ['services/logger.js', 'services/storage.js'];
 
 let consoleError;
@@ -108,12 +109,36 @@ describe('a broken localStorage', () => {
   });
 });
 
+describe('isHidingLikesOn: the popup toggle', () => {
+  it('is off by default, when nothing is saved', () => {
+    const { storage } = loadStorage();
+
+    expect(storage.isHidingLikesOn()).toBe(false);
+  });
+
+  it.each([['on', true], ['off', false], ['yes', false]])('is on only when "on" is saved (saved: %s)', (
+    savedSetting,
+    isOn,
+  ) => {
+    const { storage } = loadStorage(createLocalStorage({ [HIDE_LIKES_KEY]: savedSetting }));
+
+    expect(storage.isHidingLikesOn()).toBe(isOn);
+  });
+
+  it('counts as off, and logs, when localStorage can\'t be read', () => {
+    const { storage } = loadStorage(createBrokenLocalStorage());
+
+    expect(storage.isHidingLikesOn()).toBe(false);
+    expect(consoleError).toHaveBeenCalledWith('[YT-HLN]', expect.stringContaining(HIDE_LIKES_KEY), expect.any(Error));
+  });
+});
+
 describe('the README privacy promise', () => {
-  it('exposes only the four getters and savers, no raw key access', () => {
+  it('exposes only named getters and savers, no raw key access', () => {
     const { storage } = loadStorage();
 
     expect(Object.keys(storage).sort()).toEqual(
-      ['getBellCount', 'getLastBellOpenTime', 'saveBellCount', 'saveLastBellOpenTime'],
+      ['getBellCount', 'getLastBellOpenTime', 'isHidingLikesOn', 'saveBellCount', 'saveLastBellOpenTime'],
     );
   });
 

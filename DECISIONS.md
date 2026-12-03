@@ -304,3 +304,18 @@ up implementation and code paths branching becomes more transparent and easy to 
 **Date:** 2026-12-03 · **Status:** Accepted
 **Decision:** when the background recount hits the 5-second limit (`TimeoutError`) or the connection drops (`TypeError: Failed to fetch`), the extension logs a yellow `[YT-HLN]` warning with `logWarning`: console only, not saved, no badge, not in reports. Every other failure, including HTTP error statuses, stays a saved, reportable error. No retries and no "badge after N errors" threshold.
 **Why:** the maintainer asked how to cushion network stutters. YouTube asks for the bell count again on every page load and periodically, so a failed recount fixes itself. A retry would hold YouTube's bell request longer and add a background fetch, which can clear the bell on other devices. A count threshold would barely delay real breakages (they fail on every request) while still flagging blips spread over weeks.
+
+## D-038 · Issue #7: "Hide like notifications" is a popup switch, off by default, saved in youtube.com's localStorage
+**Date:** 2026-12-03 · **Status:** Accepted
+**Decision:** the popup has one switch, **Hide like notifications**, off by default. It's saved as `yt-hln:hideLikes` (`on`/`off`) in youtube.com's `localStorage` through `bridge/settings-relay.js`, instead of `chrome.storage`, which would need the `storage` permission. While it's off, the extension passes YouTube's notification list and bell number through untouched and makes no background request, but still saves bell opens, and saves YouTube's own number as the bell count, so the count is right once it's turned on. The README disclaimer drops "Options page" (there is none).
+**Why:** the maintainer wants users to find the option and turn it on themselves, which is also friendlier to YouTube's default behaviour. youtube.com's `localStorage` keeps the "no permissions" promise and lets #6's in-page menu option turn the same setting on. Trade-off: the switch only works while a YouTube tab is the active tab.
+
+## D-039 · Issue #6: the ⋮ menu option is added through YouTube's data, and is simply left out if that data changes
+**Date:** 2026-12-03 · **Status:** Accepted
+**Decision:** "Hide all like notifications" is added as one more item in each notification's menu data inside the `browse` response, not by editing YouTube's HTML (keeps D-026). If the menu data isn't in the shape we expect, the item is not added and the list passes through as before; the click handling must fail the same way. It appears only on like notifications while hiding is off, and turns on the D-038 setting.
+**Why:** the maintainer requires that this never breaks the user's workflow: "if Youtube changes their data structure, we should have it fail gracefully (it simply doesn't add our custom option)". YouTube drawing the item from its own data also gives it YouTube's styling, keyboard navigation and screen-reader support, which suits the accessibility goal.
+
+## D-040 · The bell number never goes above YouTube's own unseen count
+**Date:** 2026-12-03 · **Status:** Accepted
+**Decision:** `countNewNonLikeNotifications` returns `Math.min(newNonLikeCount, youtubeUnseenCount)`.
+**Why:** bell opens on other devices don't reach the extension, so after a long gap the saved open time can be weeks old and the recount can show far more than YouTube's own count, which is impossible (non-like unseen notifications can't outnumber all unseen ones). A reviewer flagged it; the maintainer agreed to the one-line cap since it's minor and can't break anything: "add it if it's minor and won't break our app."

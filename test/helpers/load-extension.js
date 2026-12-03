@@ -7,13 +7,19 @@ import { vi } from 'vitest';
 const SOURCE_FOLDER = new URL('../../src/', import.meta.url);
 
 export const MANIFEST_FILES = readManifest().content_scripts[0].js;
+// Most tests check what the extension does when hiding is on; the "off" tests store 'off' or nothing.
+export const HIDING_LIKES_ON = { 'yt-hln:hideLikes': 'on' };
 
 export function readManifest() {
   return JSON.parse(readFileSync(new URL('manifest.json', SOURCE_FOLDER), 'utf8'));
 }
 
-export function loadExtension({ youtubeFetch, ytcfg = createYouTubeConfig(), localStorage = createLocalStorage(),
-  files = MANIFEST_FILES } = {}) {
+export function loadExtension({
+  youtubeFetch,
+  ytcfg = createYouTubeConfig(),
+  localStorage = createLocalStorage(HIDING_LIKES_ON),
+  files = MANIFEST_FILES,
+} = {}) {
   const page = Object.assign(new EventTarget(), { fetch: youtubeFetch, ytcfg });
   const loadErrors = [];
 

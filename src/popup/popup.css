@@ -21,6 +21,30 @@ h1 {
   margin: 2px 0 10px;
 }
 
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.setting input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.setting + .hint {
+  margin: 4px 0 0;
+}
+
+hr {
+  margin: 12px 0 0;
+  border: none;
+  border-top: 1px solid #e5e5e5;
+}
+
 .actions {
   display: flex;
   gap: 8px;

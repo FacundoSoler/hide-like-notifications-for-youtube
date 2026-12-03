@@ -2,7 +2,7 @@
 // It answers YouTube's own requests and the extension's background notification requests.
 
 import { vi } from 'vitest';
-import { loadExtension, createLocalStorage } from './load-extension.js';
+import { HIDING_LIKES_ON, loadExtension, createLocalStorage } from './load-extension.js';
 import { UNSEEN_COUNT_URL, jsonResponse, notificationsPageBody, unseenCountBody } from './youtube-responses.js';
 
 // notificationPages: the inbox as the background requests see it, one array of notifications per page.
@@ -33,7 +33,7 @@ export function createFakeYouTube({ unseenCount = 0, notificationPages = [[]], s
 
   const { page, localStorage, loadErrors } = loadExtension({
     youtubeFetch,
-    localStorage: createLocalStorage(storedEntries),
+    localStorage: createLocalStorage({ ...HIDING_LIKES_ON, ...storedEntries }),
   });
 
   return {
