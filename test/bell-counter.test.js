@@ -109,6 +109,16 @@ describe('computeBellCount when YouTube says something is unseen', () => {
     expect(localStorage.getItem(LAST_BELL_OPEN_TIME_KEY)).toBe('2000');
   });
 
+  it('never shows more than YouTube\'s count, even when the saved open time is old (bell opened on the phone)', async () => {
+    const { bellCounter, localStorage } = loadBellCounter({
+      storedEntries: { [LAST_BELL_OPEN_TIME_KEY]: '1000' },
+      notificationPages: [[{ sentAt: 2000 }, { sentAt: 3000 }, { sentAt: 4000 }, { sentAt: 5000, isLike: true }]],
+    });
+
+    expect(await bellCounter.computeBellCount(2)).toBe(2);
+    expect(localStorage.getItem(BELL_COUNT_KEY)).toBe('2');
+  });
+
   it('loads at most 4 pages', async () => {
     const pageWithSomethingNew = [{ sentAt: 2000 }];
     const { bellCounter, backgroundRequests } = loadBellCounter({

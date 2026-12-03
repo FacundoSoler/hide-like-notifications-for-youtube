@@ -314,3 +314,8 @@ up implementation and code paths branching becomes more transparent and easy to 
 **Date:** 2026-12-03 · **Status:** Accepted
 **Decision:** "Hide all like notifications" is added as one more item in each notification's menu data inside the `browse` response, not by editing YouTube's HTML (keeps D-026). If the menu data isn't in the shape we expect, the item is not added and the list passes through as before; the click handling must fail the same way. It appears only on like notifications while hiding is off, and turns on the D-038 setting.
 **Why:** the maintainer requires that this never breaks the user's workflow: "if Youtube changes their data structure, we should have it fail gracefully (it simply doesn't add our custom option)". YouTube drawing the item from its own data also gives it YouTube's styling, keyboard navigation and screen-reader support, which suits the accessibility goal.
+
+## D-040 · The bell number never goes above YouTube's own unseen count
+**Date:** 2026-12-03 · **Status:** Accepted
+**Decision:** `countNewNonLikeNotifications` returns `Math.min(newNonLikeCount, youtubeUnseenCount)`.
+**Why:** bell opens on other devices don't reach the extension, so after a long gap the saved open time can be weeks old and the recount can show far more than YouTube's own count, which is impossible (non-like unseen notifications can't outnumber all unseen ones). A reviewer flagged it; the maintainer agreed to the one-line cap since it's minor and can't break anything: "add it if it's minor and won't break our app."

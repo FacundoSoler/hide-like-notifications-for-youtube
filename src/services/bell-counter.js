@@ -59,7 +59,9 @@
     const newNonLikeCount = newNotifications.filter((notification) => !notification.isLike).length;
     log(`fetched ${notifications.length} notifications; ${newNotifications.length} new since last open; `
       + `${newNotifications.length - newNonLikeCount} are likes; showing ${newNonLikeCount}`);
-    return newNonLikeCount;
+    // Bell opens on other devices don't reach us, so the saved open time can be old. Non-like unseen notifications
+    // can never outnumber all unseen ones, so YouTube's count is a hard upper limit.
+    return Math.min(newNonLikeCount, youtubeUnseenCount);
   }
 
   async function getRecentNotifications(youtubeUnseenCount, lastBellOpenTime, abortSignal) {
