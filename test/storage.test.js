@@ -133,12 +133,31 @@ describe('isHidingLikesOn: the popup toggle', () => {
   });
 });
 
+describe('saveHidingLikesOn: the notification menu option', () => {
+  it('saves "on" under the popup switch\'s key, so the switch shows it as on', () => {
+    const { storage, localStorage } = loadStorage(createLocalStorage({ [HIDE_LIKES_KEY]: 'off' }));
+
+    storage.saveHidingLikesOn();
+
+    expect(localStorage.getItem(HIDE_LIKES_KEY)).toBe('on');
+    expect(storage.isHidingLikesOn()).toBe(true);
+  });
+
+  it('does not throw, and logs, when localStorage can\'t be written', () => {
+    const { storage } = loadStorage(createBrokenLocalStorage());
+
+    expect(() => storage.saveHidingLikesOn()).not.toThrow();
+    expect(consoleError).toHaveBeenCalledWith('[YT-HLN]', expect.stringContaining(HIDE_LIKES_KEY), expect.any(Error));
+  });
+});
+
 describe('the README privacy promise', () => {
   it('exposes only named getters and savers, no raw key access', () => {
     const { storage } = loadStorage();
 
     expect(Object.keys(storage).sort()).toEqual(
-      ['getBellCount', 'getLastBellOpenTime', 'isHidingLikesOn', 'saveBellCount', 'saveLastBellOpenTime'],
+      ['getBellCount', 'getLastBellOpenTime', 'isHidingLikesOn', 'saveBellCount', 'saveHidingLikesOn',
+        'saveLastBellOpenTime'],
     );
   });
 

@@ -99,5 +99,6 @@
     findUnseenCountAction,
     parseNotificationsPage,
     removeLikes,
+    isLikeNotification,
   };
 })();

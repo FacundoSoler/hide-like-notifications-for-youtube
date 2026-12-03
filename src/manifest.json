@@ -10,6 +10,7 @@
         "services/logger.js",
         "services/storage.js",
         "services/notifications-parser.js",
+        "services/notification-menu.js",
         "services/youtube-api.js",
         "services/bell-counter.js",
         "interceptors/fetch-interceptor.js"

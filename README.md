@@ -15,7 +15,7 @@ Notifications that actually matter, such as **replies to your comments**, **new 
 - **Removes like notifications from the bell menu.** Any notification YouTube marks as a "like" notification is removed before the list is shown. This works in any YouTube language.
 - **Corrects the bell number.** The red badge only counts notifications that are *not* likes. If you have 12 new notifications and 10 of them are likes, the badge shows 2.
 
-Both are **off by default**. Click the extension's icon on a YouTube tab and turn on **Hide like notifications**. While it's off, the extension leaves YouTube's notifications and bell number exactly as they are and makes no background requests.
+Both are **off by default**. Click the extension's icon on a YouTube tab and turn on **Hide like notifications**, or choose **Hide all like notifications** from the ⋮ menu of any like notification in the bell. While hiding is off, the extension leaves YouTube's notifications and bell number as they are and makes no background requests. It only adds that one ⋮ menu option to like notifications; if YouTube changes how its menus are built, the option simply doesn't appear and YouTube's menu works as before.
 
 That's all. There's no options page, no account, and no tracking. Besides that one switch, the small popup only shows how many extension errors happened, with a button to report them.
 
@@ -33,7 +33,9 @@ Everything happens inside your own browser, on youtube.com, using data YouTube a
 
 1. **Hiding the notifications.** When YouTube loads your notification list, each notification includes a field that identifies its type. Like notifications are marked `"iconType": "LIKE"`. The extension removes those entries from the list before YouTube displays it.
 
-2. **Fixing the bell number.** YouTube asks its server for the bell count, and the server only returns a number, not which notifications it's counting. To work out how many of those are not likes, the extension:
+2. **The ⋮ menu option.** YouTube builds each notification's ⋮ menu from the same notification list. The extension copies the menu's own **Hide this notification** entry and gives it the new text, so YouTube shows it like its other entries. When you choose it, YouTube removes that notification from the list and tries to tell its server; the extension recognises that request, answers it itself without sending it anywhere, and turns on **Hide like notifications**.
+
+3. **Fixing the bell number.** YouTube asks its server for the bell count, and the server only returns a number, not which notifications it's counting. To work out how many of those are not likes, the extension:
    - remembers **the time you last opened the bell**, stored in your browser's `localStorage` for youtube.com.
    - when YouTube reports new notifications, it loads your notification list **from youtube.com**, the same request YouTube makes when you click the bell, and counts the non-like notifications sent since that time.
    - replaces the number before YouTube displays it.
@@ -48,7 +50,7 @@ Four values in youtube.com's `localStorage`, on your computer only:
 | --- | --- |
 | `yt-hln:lastOpenedAt` | The time you last opened the notification bell |
 | `yt-hln:count` | The last bell number the extension calculated |
-| `yt-hln:hideLikes` | Whether **Hide like notifications** is turned on in the popup (`on` or `off`; missing means off) |
+| `yt-hln:hideLikes` | Whether **Hide like notifications** is turned on, in the popup or with the ⋮ menu option (`on` or `off`; missing means off) |
 | `yt-hln:errors` | The extension's last 20 errors (time and the `[YT-HLN]` error text), so you can report them. Emptied by **Clear errors** in the popup. |
 
 You can delete them at any time by clearing site data for youtube.com.
@@ -85,9 +87,10 @@ All files are in `src/`.
 | `manifest.json` | Extension definition (Manifest V3). Runs only on `https://www.youtube.com/*`. |
 | `interceptors/fetch-interceptor.js` | Catches YouTube's notification list and bell count before the page shows them. |
 | `services/notifications-parser.js` | Finds like notifications in YouTube's data and removes them. |
+| `services/notification-menu.js` | Adds **Hide all like notifications** to the ⋮ menu of like notifications, and recognises when it's chosen. |
 | `services/bell-counter.js` | Works out the corrected bell number. |
 | `services/youtube-api.js` | Loads your notification list from youtube.com, the same request the bell makes. |
-| `services/storage.js` | Saves the bell values and reads the switch listed under "What gets stored". |
+| `services/storage.js` | Saves the bell values and the **Hide like notifications** setting listed under "What gets stored". |
 | `services/logger.js` | Writes the `[YT-HLN]` lines to the DevTools console, and passes errors on to the popup. |
 | `bridge/settings-relay.js` | Saves the popup's **Hide like notifications** switch in youtube.com's `localStorage`, where the page scripts read it. |
 | `bridge/error-relay.js` | Saves the extension's errors for the popup (the page scripts can't talk to the extension directly). |

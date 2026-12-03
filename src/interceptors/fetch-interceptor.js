@@ -1,5 +1,6 @@
 // Wraps window.fetch on youtube.com to rewrite YouTube's responses (listed in responseHandlers)
-// before the page reads them. If anything fails, YouTube's original response is passed through untouched.
+// before the page reads them, and answers the "Hide all like notifications" menu click itself.
+// If anything fails, YouTube's original request and response are passed through untouched.
 
 (() => {
   'use strict';
@@ -14,8 +15,9 @@
   const { containsNotifications, isBellListOpened, findUnseenCountAction, removeLikes } =
     window.hideLikeNotifications.notificationsParser;
   const { computeBellCount, markBellAsOpened, followYouTubeCount } = window.hideLikeNotifications.bellCounter;
+  const { addHideAllLikesOption, isHideAllLikesClick } = window.hideLikeNotifications.notificationMenu;
   const { rememberYouTubeHeaders } = window.hideLikeNotifications.youtubeApi;
-  const { isHidingLikesOn } = window.hideLikeNotifications.storage;
+  const { isHidingLikesOn, saveHidingLikesOn } = window.hideLikeNotifications.storage;
   const { log, logWarning, logError } = window.hideLikeNotifications.logger;
   const originalFetch = window.fetch;
 
@@ -29,6 +31,7 @@
     if (url.includes(YOUTUBE_API_PATH)) {
       rememberYouTubeHeaders(input, init);
     }
+    if (await isOurMenuClick(url, input, init)) return turnOnHidingLikes();
 
     const youtubeResponse = await originalFetch.call(window, input, init);
     const handler = responseHandlers.find((x) => url.includes(x.path));
@@ -40,6 +43,22 @@
       reportHandlerFailure(error);
       return youtubeResponse;
     }
+  }
+
+  async function isOurMenuClick(url, input, init) {
+    try {
+      return await isHideAllLikesClick(url, input, init);
+    } catch (error) {
+      logError('could not read a notification menu request, passing it to YouTube unchanged:', error);
+      return false;
+    }
+  }
+
+  // The click is ours alone, so YouTube is never contacted; its menu only needs a successful reply.
+  function turnOnHidingLikes() {
+    saveHidingLikesOn();
+    log('"Hide all like notifications" clicked in the notification menu: hiding likes is now on');
+    return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
   }
 
   // YouTube asks for the bell count again soon, so a temporary network problem fixes itself: warn, don't report.
@@ -84,11 +103,20 @@
     if (isBellListOpened(responseText)) {
       markBellAsOpened();
     }
-    if (!isHidingLikesOn()) return youtubeResponse;
+    if (!isHidingLikesOn()) return offerHideAllLikesOption(youtubeResponse, responseText);
 
     const responseBody = JSON.parse(responseText);
     const removedCount = removeLikes(responseBody);
     log(`removed ${removedCount} like notification(s) from the list`);
+    return rebuildYouTubeResponse(youtubeResponse, responseBody);
+  }
+
+  function offerHideAllLikesOption(youtubeResponse, responseText) {
+    const responseBody = JSON.parse(responseText);
+    const addedCount = addHideAllLikesOption(responseBody);
+    if (addedCount === 0) return youtubeResponse;
+
+    log(`added "Hide all like notifications" to the menu of ${addedCount} like notification(s)`);
     return rebuildYouTubeResponse(youtubeResponse, responseBody);
   }
 

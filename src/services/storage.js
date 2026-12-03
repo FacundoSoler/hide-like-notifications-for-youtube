@@ -31,6 +31,11 @@
     return readLocalStorageItem(HIDE_LIKES_KEY) === HIDE_LIKES_ON;
   }
 
+  // Saved by the "Hide all like notifications" menu option; the popup's switch reads the same value.
+  function saveHidingLikesOn() {
+    setLocalStorageEntry(HIDE_LIKES_KEY, HIDE_LIKES_ON);
+  }
+
   function getLocalStorageEntryByKey(key) {
     const value = readLocalStorageItem(key);
     return value === null ? null : Number(value);
@@ -54,6 +59,6 @@
   }
 
   window.hideLikeNotifications.storage = {
-    getLastBellOpenTime, saveLastBellOpenTime, getBellCount, saveBellCount, isHidingLikesOn,
+    getLastBellOpenTime, saveLastBellOpenTime, getBellCount, saveBellCount, isHidingLikesOn, saveHidingLikesOn,
   };
 })();

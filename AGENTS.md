@@ -123,13 +123,18 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - Background requests reuse the headers YouTube just sent on its own `/youtubei/v1/` call, including its sign-in header.
   Don't add default header values: without the captured sign-in header the request can't succeed anyway (D-018).
 - State lives in youtube.com's `localStorage`: `yt-hln:lastOpenedAt` and `yt-hln:count` (`services/storage.js`),
-  `yt-hln:hideLikes` (read there, saved by `bridge/settings-relay.js`) and `yt-hln:errors` (`bridge/error-relay.js`,
+  `yt-hln:hideLikes` (read there, saved by `bridge/settings-relay.js` and by the menu option below) and `yt-hln:errors` (`bridge/error-relay.js`,
   which can't reach `storage.js`). The README documents all four keys,
   so update its table if they change.
 - **"Hide like notifications" is off by default** (#7, D-038): `yt-hln:hideLikes` = `on`/`off`, missing = off. The popup asks
   `bridge/settings-relay.js` to save it (the popup can't reach youtube.com's `localStorage`); `storage.isHidingLikesOn()` reads it.
-  While off, both handlers return YouTube's response untouched and no background request is made, but bell opens and
+  While off, both handlers return YouTube's data untouched (except the menu option below) and no background request is made, but bell opens and
   YouTube's own number (`followYouTubeCount`) are still saved, so the count is right once it's turned on. The key name is duplicated in `storage.js` and `settings-relay.js`.
+- **⋮ menu option** (#6, D-039, `services/notification-menu.js`): while hiding is off, each LIKE notification's menu gets a
+  copy of YouTube's own "Hide this notification" entry with our text and a marker token in place of YouTube's
+  `serializedInteractionsRequest`. On click YouTube posts the marker to `notification/record_interactions`;
+  `interceptFetch` answers that request itself (`{}`, 200), never sends it to YouTube, and saves hiding on.
+  Any menu not in exactly the expected shape is skipped without an error; if nothing was added, YouTube's original response object goes through.
 
 ## Gotchas
 

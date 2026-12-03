@@ -8,13 +8,70 @@ export function unseenCountBody(unseenCount) {
   return { actions: [{ updateNotificationsUnseenCountAction: { unseenCount } }] };
 }
 
+export const RECORD_INTERACTIONS_URL = '/youtubei/v1/notification/record_interactions?prettyPrint=false';
+
 // sentAt is in milliseconds; YouTube's notificationId is the same time in microseconds.
-export function notificationItem({ sentAt, isLike = false }) {
-  const notificationRenderer = { notificationId: String(sentAt * 1000), shortMessage: { simpleText: 'Sample text' } };
+// hasMenu: adds the ⋮ menu YouTube sends with each notification (see notificationMenu).
+export function notificationItem({ sentAt, isLike = false, hasMenu = false }) {
+  const notificationId = String(sentAt * 1000);
+  const notificationRenderer = { notificationId, shortMessage: { simpleText: 'Sample text' } };
   if (isLike) {
     notificationRenderer.icon = { iconType: 'LIKE' };
   }
+  if (hasMenu) {
+    notificationRenderer.contextualMenu = notificationMenu({ notificationId, isLike });
+  }
   return { notificationRenderer };
+}
+
+// A notification's ⋮ menu: "Hide this notification", then one "Turn off" entry on likes and two on others.
+export function notificationMenu({ notificationId, isLike = false }) {
+  const items = [hideNotificationMenuItem(notificationId), turnOffMenuItem('Turn off sample notifications')];
+  if (!isLike) {
+    items.push(turnOffMenuItem('Turn off all sample notifications'));
+  }
+  const accessibility = { accessibilityData: { label: 'Menu' } };
+  return { menuRenderer: { items, trackingParams: 'menu-tracking', accessibility } };
+}
+
+export function hideNotificationMenuItem(notificationId) {
+  return {
+    menuServiceItemRenderer: {
+      text: { runs: [{ text: 'Hide this notification' }] },
+      icon: { iconType: 'VISIBILITY_OFF' },
+      serviceEndpoint: {
+        clickTrackingParams: 'click-tracking',
+        commandMetadata: {
+          webCommandMetadata: { sendPost: true, apiUrl: '/youtubei/v1/notification/record_interactions' },
+        },
+        recordNotificationInteractionsEndpoint: {
+          serializedInteractionsRequest: 'sample-interactions-token',
+          actions: [{ clickTrackingParams: 'click-tracking', hideEnclosingAction: { notificationId } }],
+        },
+      },
+      trackingParams: 'item-tracking',
+      loggingDirectives: { trackingParams: 'item-tracking', visibility: { types: '12' } },
+    },
+  };
+}
+
+function turnOffMenuItem(text) {
+  return {
+    menuServiceItemRenderer: {
+      text: { runs: [{ text }] },
+      icon: { iconType: 'NOTIFICATIONS_OFF' },
+      serviceEndpoint: {
+        clickTrackingParams: 'click-tracking',
+        commandMetadata: { webCommandMetadata: { sendPost: true, apiUrl: '/youtubei/v1/notification/opt_out' } },
+        notificationOptOutEndpoint: {
+          optOutText: { runs: [{ text }] },
+          serializedOptOut: 'sample-opt-out-token',
+          serializedRecordInteractionsRequest: 'sample-interactions-token',
+        },
+      },
+      trackingParams: 'item-tracking',
+    },
+  };
 }
 
 export function continuationItem(token) {
