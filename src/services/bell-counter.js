@@ -7,7 +7,8 @@
 
   const MAX_NOTIFICATION_PAGES = 4; // pages loaded per recount (~25 notifications each)
 
-  const { STORAGE_KEYS, getLocalStorageEntryByKey, setLocalStorageEntry } = window.hideLikeNotifications.storage;
+  const { getLastBellOpenTime, saveLastBellOpenTime, getBellCount, saveBellCount } =
+    window.hideLikeNotifications.storage;
   const { getNotificationsPage } = window.hideLikeNotifications.youtubeApi;
   const { log } = window.hideLikeNotifications.logger;
   let inflightRecount = null;
@@ -19,12 +20,12 @@
 
   function bellCountWithNothingUnseen() {
     // Our own background request can reset YouTube's counter, so keep showing the number we last computed.
-    if (getLocalStorageEntryByKey(STORAGE_KEYS.bellOpenedAt) !== null) {
-      return getLocalStorageEntryByKey(STORAGE_KEYS.bellCount) ?? 0;
+    if (getLastBellOpenTime() !== null) {
+      return getBellCount() ?? 0;
     }
 
     // First run and YouTube says everything is seen: start tracking from now.
-    setLocalStorageEntry(STORAGE_KEYS.bellOpenedAt, Date.now());
+    saveLastBellOpenTime(Date.now());
     return 0;
   }
 
@@ -36,23 +37,23 @@
       });
     }
     const bellCount = await inflightRecount;
-    setLocalStorageEntry(STORAGE_KEYS.bellCount, bellCount);
+    saveBellCount(bellCount);
     return bellCount;
   }
 
   async function countNewNonLikeNotifications(youtubeUnseenCount) {
-    const savedBellOpenedAt = getLocalStorageEntryByKey(STORAGE_KEYS.bellOpenedAt);
-    const notifications = await getRecentNotifications(youtubeUnseenCount, savedBellOpenedAt);
-    const bellOpenedAt = savedBellOpenedAt ?? saveEstimatedBellOpenedAt(notifications, youtubeUnseenCount);
+    const savedLastBellOpenTime = getLastBellOpenTime();
+    const notifications = await getRecentNotifications(youtubeUnseenCount, savedLastBellOpenTime);
+    const lastBellOpenTime = savedLastBellOpenTime ?? rememberLastBellOpenTime(notifications, youtubeUnseenCount);
 
-    const newNotifications = notifications.filter((notification) => notification.sentAt > bellOpenedAt);
+    const newNotifications = notifications.filter((notification) => notification.sentAt > lastBellOpenTime);
     const newNonLikeCount = newNotifications.filter((notification) => !notification.isLike).length;
     log(`fetched ${notifications.length} notifications; ${newNotifications.length} new since last open; `
       + `${newNotifications.length - newNonLikeCount} are likes; showing ${newNonLikeCount}`);
     return newNonLikeCount;
   }
 
-  async function getRecentNotifications(youtubeUnseenCount, bellOpenedAt) {
+  async function getRecentNotifications(youtubeUnseenCount, lastBellOpenTime) {
     const notifications = [];
     let nextPageToken = null;
 
@@ -62,29 +63,30 @@
       nextPageToken = page.nextPageToken;
 
       if (!nextPageToken) return notifications;
-      if (hasEnoughNotifications(page.notifications, notifications, youtubeUnseenCount, bellOpenedAt)) {
+      if (hasEnoughNotifications(page.notifications, notifications, youtubeUnseenCount, lastBellOpenTime)) {
         return notifications;
       }
     }
     return notifications;
   }
 
-  function hasEnoughNotifications(pageNotifications, allNotifications, youtubeUnseenCount, bellOpenedAt) {
+  function hasEnoughNotifications(pageNotifications, allNotifications, youtubeUnseenCount, lastBellOpenTime) {
     // First run: we only know how many are unseen, so load enough to rank them.
-    if (bellOpenedAt === null) return allNotifications.length > youtubeUnseenCount;
+    if (lastBellOpenTime === null) return allNotifications.length > youtubeUnseenCount;
     // A page with nothing new means later pages are very unlikely to have anything new.
-    return !pageNotifications.some((notification) => notification.sentAt > bellOpenedAt);
+    return !pageNotifications.some((notification) => notification.sentAt > lastBellOpenTime);
   }
 
-  function saveEstimatedBellOpenedAt(notifications, youtubeUnseenCount) {
-    const bellOpenedAt = estimateBellOpenedAt(notifications, youtubeUnseenCount);
-    setLocalStorageEntry(STORAGE_KEYS.bellOpenedAt, bellOpenedAt);
-    log('first run: inferred last-opened time', new Date(bellOpenedAt).toLocaleString());
-    return bellOpenedAt;
+  function rememberLastBellOpenTime(notifications, youtubeUnseenCount) {
+    const lastBellOpenTime = findLastBellOpenTime(notifications, youtubeUnseenCount);
+    saveLastBellOpenTime(lastBellOpenTime);
+    log('first run: last bell open time found from YouTube\'s count', new Date(lastBellOpenTime).toLocaleString());
+    return lastBellOpenTime;
   }
 
-  function estimateBellOpenedAt(notifications, youtubeUnseenCount) {
-    // First run: the unseen notifications are the N most recently sent, where N is YouTube's count.
+  function findLastBellOpenTime(notifications, youtubeUnseenCount) {
+    // The unseen notifications are always the N most recently sent (N = YouTube's count),
+    // so the bell was last opened just before the oldest of them.
     const sentTimesNewestFirst = notifications
       .map((notification) => notification.sentAt)
       .sort((first, second) => second - first);
@@ -95,8 +97,8 @@
 
   function markBellAsOpened() {
     // Everything up to now counts as seen.
-    setLocalStorageEntry(STORAGE_KEYS.bellOpenedAt, Date.now());
-    setLocalStorageEntry(STORAGE_KEYS.bellCount, 0);
+    saveLastBellOpenTime(Date.now());
+    saveBellCount(0);
     log('bell opened: count reset');
   }
 

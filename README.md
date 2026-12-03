@@ -27,7 +27,7 @@ That's all. There's no settings page, no popup, no account, and no tracking.
 
 Everything happens inside your own browser, on youtube.com, using data YouTube already sends to your browser.
 
-1. **Hiding the notifications.** When YouTube loads your notification list, each notification includes a field that identifies its type. Like notifications are marked `"iconType": "LIKE"`. The extension removes those entries from the list before YouTube displays it. A small CSS rule hides them as a backup in case YouTube changes its data format.
+1. **Hiding the notifications.** When YouTube loads your notification list, each notification includes a field that identifies its type. Like notifications are marked `"iconType": "LIKE"`. The extension removes those entries from the list before YouTube displays it.
 
 2. **Fixing the bell number.** YouTube asks its server for the bell count, and the server only returns a number, not which notifications it's counting. To work out how many of those are not likes, the extension:
    - remembers **the time you last opened the bell**, stored in your browser's `localStorage` for youtube.com.
@@ -82,8 +82,6 @@ All files are in `src/`.
 | `services/youtube-api.js` | Loads your notification list from youtube.com, the same request the bell makes. |
 | `services/storage.js` | Saves the two values listed under "What gets stored". |
 | `services/logger.js` | Writes the `[YT-HLN]` lines to the DevTools console. |
-| `ui/like-notification-tagger.js` | Backup: tags like notifications on the page in case YouTube's data format changes. |
-| `ui/like-notification-tagger.css` | Backup: hides tagged like notifications. |
 
 The whole extension is a few hundred lines of plain JavaScript with no dependencies and no build step. You're encouraged to read it before installing.
 

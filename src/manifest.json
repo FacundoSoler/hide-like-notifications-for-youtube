@@ -16,12 +16,6 @@
       ],
       "run_at": "document_start",
       "world": "MAIN"
-    },
-    {
-      "matches": ["https://www.youtube.com/*"],
-      "css": ["ui/like-notification-tagger.css"],
-      "js": ["ui/like-notification-tagger.js"],
-      "run_at": "document_start"
     }
   ]
 }

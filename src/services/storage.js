@@ -1,14 +1,28 @@
-// youtube.com localStorage, shared across tabs. Every value is a number.
+// The extension's saved state, in youtube.com's localStorage (shared across tabs). Every value is a number.
 
 (() => {
   'use strict';
 
-  const STORAGE_KEYS = {
-    bellOpenedAt: 'yt-hln:lastOpenedAt', // when the bell was last opened, in milliseconds since epoch
-    bellCount: 'yt-hln:count', // the last bell number the extension showed
-  };
+  const LAST_BELL_OPEN_TIME_KEY = 'yt-hln:lastOpenedAt'; // milliseconds since epoch
+  const BELL_COUNT_KEY = 'yt-hln:count'; // the last bell number the extension showed
 
   const { logError } = window.hideLikeNotifications.logger;
+
+  function getLastBellOpenTime() {
+    return getLocalStorageEntryByKey(LAST_BELL_OPEN_TIME_KEY);
+  }
+
+  function saveLastBellOpenTime(lastBellOpenTime) {
+    setLocalStorageEntry(LAST_BELL_OPEN_TIME_KEY, lastBellOpenTime);
+  }
+
+  function getBellCount() {
+    return getLocalStorageEntryByKey(BELL_COUNT_KEY);
+  }
+
+  function saveBellCount(bellCount) {
+    setLocalStorageEntry(BELL_COUNT_KEY, bellCount);
+  }
 
   function getLocalStorageEntryByKey(key) {
     try {
@@ -28,5 +42,5 @@
     }
   }
 
-  window.hideLikeNotifications.storage = { STORAGE_KEYS, getLocalStorageEntryByKey, setLocalStorageEntry };
+  window.hideLikeNotifications.storage = { getLastBellOpenTime, saveLastBellOpenTime, getBellCount, saveBellCount };
 })();
