@@ -28,6 +28,6 @@
   },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "Hide Like Notifications"
+    "default_title": "Hide Like Notifications for YouTube"
   }
 }

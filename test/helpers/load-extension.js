@@ -63,6 +63,7 @@ export function createLocalStorage(initialEntries = {}) {
   return {
     getItem: (key) => (entries.has(key) ? entries.get(key) : null),
     setItem: (key, value) => entries.set(key, String(value)),
+    removeItem: (key) => entries.delete(key),
     entries,
   };
 }

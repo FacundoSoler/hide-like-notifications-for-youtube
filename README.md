@@ -13,7 +13,7 @@ Notifications that actually matter, such as **replies to your comments**, **new 
 - **Removes like notifications from the bell menu.** Any notification YouTube marks as a "like" notification is removed before the list is shown. This works in any YouTube language.
 - **Corrects the bell number.** The red badge only counts notifications that are *not* likes. If you have 12 new notifications and 10 of them are likes, the badge shows 2.
 
-That's all. There's no settings page, no account, and no tracking. The small popup on the extension's icon only shows whether the extension had a problem in the current YouTube tab, with a button to report it.
+That's all. There's no settings page, no account, and no tracking. The small popup on the extension's icon only shows how many extension errors happened, with a button to report them.
 
 ## What it does NOT do
 
@@ -38,16 +38,15 @@ The only network requests the extension makes go to `youtube.com` itself, using 
 
 ### What gets stored
 
-Two values in youtube.com's `localStorage`, on your computer only:
+Three values in youtube.com's `localStorage`, on your computer only:
 
 | Key | What it is |
 | --- | --- |
 | `yt-hln:lastOpenedAt` | The time you last opened the notification bell |
 | `yt-hln:count` | The last bell number the extension calculated |
+| `yt-hln:errors` | The extension's last 20 errors (time and the `[YT-HLN]` error text), so you can report them. Emptied by **Clear errors** in the popup. |
 
 You can delete them at any time by clearing site data for youtube.com.
-
-The extension's recent error lines (at most 20, the same `[YT-HLN]` errors shown in the console) are kept only in the open tab's memory so the popup can show them. They're never saved, and they disappear when the tab is reloaded or closed.
 
 ## Installation
 
@@ -82,11 +81,11 @@ All files are in `src/`.
 | `services/notifications-parser.js` | Finds like notifications in YouTube's data and removes them. |
 | `services/bell-counter.js` | Works out the corrected bell number. |
 | `services/youtube-api.js` | Loads your notification list from youtube.com, the same request the bell makes. |
-| `services/storage.js` | Saves the two values listed under "What gets stored". |
+| `services/storage.js` | Saves the bell values listed under "What gets stored". |
 | `services/logger.js` | Writes the `[YT-HLN]` lines to the DevTools console, and passes errors on to the popup. |
-| `bridge/error-relay.js` | Keeps the tab's recent errors for the popup (the page scripts can't talk to the extension directly). |
-| `background/error-badge.js` | Shows a red **!** on the extension's icon in a tab where the extension had a problem. |
-| `popup/` | The popup: the current tab's status, its recent errors, and the **Report an issue** button. |
+| `bridge/error-relay.js` | Saves the extension's errors for the popup (the page scripts can't talk to the extension directly). |
+| `background/error-badge.js` | Shows a red **!** on the extension's icon while extension errors are saved. |
+| `popup/` | The popup: the number of extension errors, **Report an issue** and **Clear errors**. |
 
 The whole extension is a few hundred lines of plain JavaScript with no dependencies and no build step. You're encouraged to read it before installing.
 
@@ -99,13 +98,13 @@ Open DevTools on YouTube (`F12` → **Console**) and filter by `[YT-HLN]`. The e
 [YT-HLN] removed 8 like notification(s) from the list
 ```
 
-Errors show in red and are always logged. Each one means the extension stepped aside and YouTube's original data was used. A red **!** on the extension's icon means this happened in the current tab: click the icon to see the errors.
+Errors show in red and are always logged. Each one means the extension stepped aside and YouTube's original data was used. A red **!** on the extension's icon means extension errors were saved: click the icon to report or clear them. YouTube keeps working normally either way.
 
 If YouTube misbehaves, turn the extension off in `chrome://extensions` and **reload the YouTube tab**. Tabs that were already open keep the extension running until they're reloaded.
 
 **Red errors that mention `fetch-interceptor.js`** but don't start with `[YT-HLN]` (for example `googlevideo.com/videoplayback … 403` or a blocked `google.com/pagead` request) are YouTube's own requests failing, not the extension's. The extension sits in front of every request the page makes, so Chrome names its file as the last script before the request. It passes those requests through untouched. Turn the extension off and reload: the same errors stay, now pointing to YouTube's own scripts.
 
-**Reporting a problem:** click the extension's icon, then **Report an issue**. It opens a bug report on GitHub with the extension version, Chrome version and recent errors already filled in. You can also [open a bug report](https://github.com/FacundoSoler/hide-like-notifications-for-youtube/issues/new?template=bug_report.yml) directly and paste the `[YT-HLN]` lines. Please remove anything personal before submitting.
+**Reporting a problem:** click the extension's icon, then **Report an issue**. It opens a bug report on GitHub with the extension version, Chrome version and saved extension errors already filled in, for you to review. You can also [open a bug report](https://github.com/FacundoSoler/hide-like-notifications-for-youtube/issues/new?template=bug_report.yml) directly and paste the `[YT-HLN]` lines. Please remove anything personal before submitting.
 
 ## Development
 

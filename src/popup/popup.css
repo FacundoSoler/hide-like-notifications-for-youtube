@@ -21,27 +21,35 @@ h1 {
   margin: 2px 0 10px;
 }
 
-pre {
-  max-height: 160px;
-  overflow: auto;
-  padding: 8px;
-  background: #f2f2f2;
-  border-radius: 6px;
-  font-size: 11px;
-  white-space: pre-wrap;
-  word-break: break-word;
+.actions {
+  display: flex;
+  gap: 8px;
 }
 
-.report {
-  display: inline-block;
-  margin-top: 4px;
+.button {
   padding: 6px 12px;
+  border: none;
   border-radius: 16px;
   background: #0f0f0f;
   color: #fff;
+  font: inherit;
   text-decoration: none;
+  cursor: pointer;
 }
 
-.report:hover {
+.button:hover {
   background: #272727;
+}
+
+.button.secondary {
+  background: #f2f2f2;
+  color: #0f0f0f;
+}
+
+.button.secondary:hover {
+  background: #e5e5e5;
+}
+
+[hidden] {
+  display: none;
 }

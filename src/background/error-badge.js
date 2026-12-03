@@ -1,21 +1,14 @@
-// Shows "!" on the extension's icon in a YouTube tab where the extension stepped aside because of an error.
-// Messages come from bridge/error-relay.js. The badge is cleared when that tab loads a new page.
+// Shows "!" on the extension's icon while saved extension errors exist, so the user can report them.
+// Messages come from bridge/error-relay.js when a YouTube page loads, an error is saved, or the errors are cleared.
 
 const BADGE_TEXT = '!';
 const BADGE_COLOR = '#d93025';
 
-const badgeTextByMessageType = {
-  'error-logged': BADGE_TEXT,
-  'page-loaded': '',
-};
+function updateErrorBadge(message) {
+  if (message?.type !== 'errors-changed') return;
 
-function updateErrorBadge(message, sender) {
-  const badgeText = badgeTextByMessageType[message?.type];
-  const tabId = sender.tab?.id;
-  if (badgeText === undefined || tabId === undefined) return;
-
-  chrome.action.setBadgeText({ tabId, text: badgeText });
-  chrome.action.setBadgeBackgroundColor({ tabId, color: BADGE_COLOR });
+  chrome.action.setBadgeText({ text: message.hasErrors ? BADGE_TEXT : '' });
+  chrome.action.setBadgeBackgroundColor({ color: BADGE_COLOR });
 }
 
 chrome.runtime.onMessage.addListener(updateErrorBadge);

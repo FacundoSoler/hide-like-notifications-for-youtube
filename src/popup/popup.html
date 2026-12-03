@@ -5,12 +5,15 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <h1>Hide Like Notifications</h1>
+  <h1>Hide Like Notifications for YouTube</h1>
   <p id="version" class="version"></p>
   <p id="status"></p>
-  <pre id="errors" hidden></pre>
-  <a id="report" class="report" target="_blank" rel="noopener">Report an issue</a>
-  <p class="hint">Opens a pre-filled bug report on GitHub. Nothing is sent until you submit it there.</p>
+  <div class="actions">
+    <a id="report" class="button" target="_blank" rel="noopener">Report an issue</a>
+    <button id="clear" class="button secondary" type="button" hidden>Clear errors</button>
+  </div>
+  <p class="hint">Opens a pre-filled bug report on GitHub, including any extension errors, for you to review.
+    Nothing is sent until you submit it there.</p>
   <script src="report-link.js"></script>
   <script src="popup.js"></script>
 </body>

@@ -26,5 +26,5 @@
     return userAgent.match(/Chrome\/([\d.]+)/)?.[1] ?? 'unknown';
   }
 
-  window.hideLikeNotifications = { reportLink: { buildReportUrl, formatErrorLine, getBrowserVersion } };
+  window.hideLikeNotifications = { reportLink: { buildReportUrl, getBrowserVersion } };
 })();
