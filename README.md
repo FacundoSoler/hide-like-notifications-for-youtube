@@ -15,7 +15,7 @@ Notifications that actually matter, such as **replies to your comments**, **new 
 - **Removes like notifications from the bell menu.** Any notification YouTube marks as a "like" notification is removed before the list is shown. This works in any YouTube language.
 - **Corrects the bell number.** The red badge only counts notifications that are *not* likes. If you have 12 new notifications and 10 of them are likes, the badge shows 2.
 
-Both are **off by default**. Click the extension's icon on a YouTube tab and turn on **Hide all LIKES notifications**. While it's off, the extension leaves YouTube's notifications and bell number exactly as they are and makes no background requests.
+Both are **off by default**. Click the extension's icon and turn on **Hide all LIKES notifications**. While it's off, the extension leaves YouTube's notifications and bell number exactly as they are and makes no background requests.
 
 That's all. There's no options page, no account, and no tracking. Besides that one switch, the small popup only shows how many extension errors happened, with a button to report them, and a link to star the project on GitHub.
 
@@ -25,7 +25,7 @@ That's all. There's no options page, no account, and no tracking. Besides that o
 - **It doesn't send your data anywhere.** The extension has no server. Nothing is sent to the developer or to any third party. The popup's **Report an issue on GitHub** button only opens a pre-filled bug report on GitHub in a new tab; nothing is sent unless you review it and submit it there yourself. **Star on GitHub** only opens the project's GitHub page in a new tab.
 - **It doesn't touch videos, ads, playback, comments, or your account settings.**
 - **It doesn't read your passwords, cookies, history, or other sites.** It only runs on `www.youtube.com`.
-- **It doesn't ask for any special Chrome permissions.** Check `manifest.json`: there's no `permissions` entry. It doesn't use `tabs`, `storage`, `cookies`, `webRequest`, or anything similar.
+- **It asks for one Chrome permission, `storage`, and nothing else.** It's used only to save the **Hide all LIKES notifications** switch, so the popup can change it from any tab. Chrome shows no warning for it, because it gives no access to your data or the sites you visit. Check `manifest.json`: it doesn't use `tabs`, `cookies`, `webRequest`, or anything similar.
 
 ## How it works (for the curious)
 
@@ -42,13 +42,13 @@ The only network requests the extension makes go to `youtube.com` itself, using 
 
 ### What gets stored
 
-Four values in youtube.com's `localStorage`, on your computer only:
+Four values in youtube.com's `localStorage`, on your computer only. The switch is also saved in the extension's own storage (`chrome.storage.local`, as `yt-hln:hideLikes` = `true` or `false`), so the popup can change it from any tab:
 
 | Key | What it is |
 | --- | --- |
 | `yt-hln:lastOpenedAt` | The time you last opened the notification bell |
 | `yt-hln:count` | The last bell number the extension calculated |
-| `yt-hln:hideLikes` | Whether **Hide all LIKES notifications** is turned on in the popup (`on` or `off`; missing means off) |
+| `yt-hln:hideLikes` | Whether **Hide all LIKES notifications** is turned on in the popup (`on` or `off`; missing means off), kept in sync with the extension's storage |
 | `yt-hln:errors` | The extension's last 20 errors (time and the `[YT-HLN]` error text), so you can report them. Emptied by **Clear errors** in the popup. |
 
 You can delete them at any time by clearing site data for youtube.com.
@@ -62,7 +62,7 @@ The extension isn't on the Chrome Web Store (yet), so you install it manually:
 3. Turn on **Developer mode** (top right corner).
 4. Click **Load unpacked** and select the unzipped `yt-hide-like-notifications` folder.
 5. Reload any open YouTube tabs.
-6. On a YouTube tab, click the extension's icon and turn on **Hide all LIKES notifications**. (Pin the extension from Chrome's puzzle-piece menu to keep the icon visible.)
+6. Click the extension's icon and turn on **Hide all LIKES notifications**. (Pin the extension from Chrome's puzzle-piece menu to keep the icon visible.)
 
 **Updating:** download the new release, replace the old folder, then click the reload icon on the extension's card in `chrome://extensions`.
 
@@ -89,7 +89,7 @@ All files are in `src/`.
 | `services/youtube-api.js` | Loads your notification list from youtube.com, the same request the bell makes. |
 | `services/storage.js` | Saves the bell values and reads the switch listed under "What gets stored". |
 | `services/logger.js` | Writes the `[YT-HLN]` lines to the DevTools console, and passes errors on to the popup. |
-| `bridge/settings-relay.js` | Saves the popup's **Hide all LIKES notifications** switch in youtube.com's `localStorage`, where the page scripts read it. |
+| `bridge/settings-relay.js` | Keeps youtube.com's `localStorage` in sync with the popup's **Hide all LIKES notifications** switch, which is saved in the extension's storage, so the page scripts can read it. |
 | `bridge/error-relay.js` | Saves the extension's errors for the popup (the page scripts can't talk to the extension directly). |
 | `background/error-badge.js` | Shows a red **!** on the extension's icon while extension errors are saved. |
 | `popup/` | The popup: the **Hide all LIKES notifications** switch, **Star on GitHub**, the number of extension errors, **Report an issue on GitHub** and **Clear errors**. |
