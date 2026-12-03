@@ -25,11 +25,7 @@ That's all. There's no options page, no account, and no tracking. Besides that o
 
 ## What it does NOT do
 
-- **It doesn't collect anything.** No analytics, no telemetry, no usage stats.
-- **It doesn't send your data anywhere.** The extension has no server. Nothing is sent to the developer or to any third party. The popup's **Report an issue on GitHub** button only opens a pre-filled bug report on GitHub in a new tab; nothing is sent unless you review it and submit it there yourself. **Star on GitHub** only opens the project's GitHub page in a new tab.
-- **It doesn't touch videos, ads, playback, comments, or your account settings.**
-- **It doesn't read your passwords, cookies, history, or other sites.** It only runs on `www.youtube.com`.
-- **It asks for one Chrome permission, `storage`, and nothing else.** It's used only to save the **Hide all LIKES notifications** switch, so the popup can change it from any tab. Chrome shows no warning for it, because it gives no access to your data or the sites you visit. Check `manifest.json`: it doesn't use `tabs`, `cookies`, `webRequest`, or anything similar.
+No tracking and no server: it only runs on youtube.com, only talks to youtube.com, and never sends your data anywhere else. Its one permission, `storage`, just saves the on/off switch.
 
 ## How it works (for the curious)
 

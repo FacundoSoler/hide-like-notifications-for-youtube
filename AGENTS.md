@@ -140,7 +140,7 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   on YouTube's side, so the user's phone bell can clear. The README documents this. Don't make it worse
   (for example by recounting more often) without asking.
 - **The README is a privacy promise.** It says: only the `storage` permission, requests only to youtube.com,
-  nothing stored beyond the four keys, no cookies read, no data sent anywhere. Any change that alters one of those (for example
+  nothing stored beyond the four keys, no data sent anywhere. Any change that alters one of those (for example
   a new permission) must update the README in the same commit.
 - **Names** (D-042): the README, popup title and toolbar tooltip say "Hide Likes Notifications for YouTube";
   `manifest.json`'s `name` says "YouTube - Hide Likes Notifications". The repo is still `hide-like-notifications-for-youtube`.
