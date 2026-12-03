@@ -74,6 +74,19 @@ hr {
   background: #e5e5e5;
 }
 
+.star {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
 [hidden] {
   display: none;
 }

@@ -17,12 +17,12 @@ Notifications that actually matter, such as **replies to your comments**, **new 
 
 Both are **off by default**. Click the extension's icon on a YouTube tab and turn on **Hide like notifications**. While it's off, the extension leaves YouTube's notifications and bell number exactly as they are and makes no background requests.
 
-That's all. There's no options page, no account, and no tracking. Besides that one switch, the small popup only shows how many extension errors happened, with a button to report them.
+That's all. There's no options page, no account, and no tracking. Besides that one switch, the small popup only shows how many extension errors happened, with a button to report them, and a link to star the project on GitHub.
 
 ## What it does NOT do
 
 - **It doesn't collect anything.** No analytics, no telemetry, no usage stats.
-- **It doesn't send your data anywhere.** The extension has no server. Nothing is sent to the developer or to any third party. The popup's **Report an issue** button only opens a pre-filled bug report on GitHub in a new tab; nothing is sent unless you review it and submit it there yourself.
+- **It doesn't send your data anywhere.** The extension has no server. Nothing is sent to the developer or to any third party. The popup's **Report an issue** button only opens a pre-filled bug report on GitHub in a new tab; nothing is sent unless you review it and submit it there yourself. **Star on GitHub** only opens the project's GitHub page in a new tab.
 - **It doesn't touch videos, ads, playback, comments, or your account settings.**
 - **It doesn't read your passwords, cookies, history, or other sites.** It only runs on `www.youtube.com`.
 - **It doesn't ask for any special Chrome permissions.** Check `manifest.json`: there's no `permissions` entry. It doesn't use `tabs`, `storage`, `cookies`, `webRequest`, or anything similar.
@@ -92,7 +92,7 @@ All files are in `src/`.
 | `bridge/settings-relay.js` | Saves the popup's **Hide like notifications** switch in youtube.com's `localStorage`, where the page scripts read it. |
 | `bridge/error-relay.js` | Saves the extension's errors for the popup (the page scripts can't talk to the extension directly). |
 | `background/error-badge.js` | Shows a red **!** on the extension's icon while extension errors are saved. |
-| `popup/` | The popup: the **Hide like notifications** switch, the number of extension errors, **Report an issue** and **Clear errors**. |
+| `popup/` | The popup: the **Hide like notifications** switch, the number of extension errors, **Report an issue**, **Clear errors** and **Star on GitHub**. |
 
 The whole extension is a few hundred lines of plain JavaScript with no dependencies and no build step. You're encouraged to read it before installing.
 
