@@ -33,7 +33,7 @@ h1 {
 }
 
 .version {
-  margin: 2px 0 16px;
+  margin: 2px 0 26px;
 }
 
 .setting {
@@ -62,7 +62,7 @@ hr {
 }
 
 .core-divider {
-  margin: 20px 0 8px;
+  margin-top: 32px;
 }
 
 .actions {
