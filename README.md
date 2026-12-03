@@ -98,6 +98,8 @@ Errors show in red and are always logged. Each one means the extension stepped a
 
 If YouTube misbehaves, turn the extension off in `chrome://extensions` and **reload the YouTube tab**. Tabs that were already open keep the extension running until they're reloaded.
 
+**Red errors that mention `fetch-interceptor.js`** but don't start with `[YT-HLN]` (for example `googlevideo.com/videoplayback … 403` or a blocked `google.com/pagead` request) are YouTube's own requests failing, not the extension's. The extension sits in front of every request the page makes, so Chrome names its file as the last script before the request. It passes those requests through untouched. Turn the extension off and reload: the same errors stay, now pointing to YouTube's own scripts.
+
 **Reporting a problem:** [open a bug report](https://github.com/FacundoSoler/hide-like-notifications-for-youtube/issues/new?template=bug_report.yml) and paste the `[YT-HLN]` lines. Please remove anything personal from them first.
 
 ## Development
