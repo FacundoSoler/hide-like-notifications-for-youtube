@@ -232,3 +232,34 @@ up implementation and code paths branching becomes more transparent and easy to 
 
 **Why:** the handler registry (D-024) was missed during the refactor: two `if` branches looked simple enough, and the pattern was never offered as an option. The maintainer found it by asking Claude in a separate chat. In the maintainer's words, knowing "the most popular design patterns and architectural decisions when reviewing / writing code" is "essential to good engineering".
 **Alternatives:** relying on the general SOLID/Clean Code rule alone, which didn't catch it.
+
+## D-026 · One way of hiding likes: the DOM backup is removed
+**Date:** 2026-12-02 · **Status:** Accepted
+**Decision:** `ui/like-notification-tagger.js` and `.css` are removed. Likes are hidden only by removing them from YouTube's data in the `fetch` interceptor. The header fallbacks in `youtube-api.js` are removed too (D-018).
+**Why:** in the maintainer's words, the backup "seems like a fallback that's almost over-engineering and difficult to maintain if we're having two ways of doing the same thing". It also matched English text only and ran on every page change. If YouTube's data format changes, the plan is that "in the future we'll add logging or mechanisms to quickly report when our extension breaks", rather than a second hiding mechanism.
+**Alternatives:** keeping only the CSS rule as a backup (still two mechanisms to maintain).
+
+## D-027 · One-line lambdas may use a short argument name
+**Date:** 2026-12-02 · **Status:** Accepted · Refines D-020
+**Decision:** the argument of a one-line lambda may be short (`(x) => url.includes(x.path)`). Multi-line or nested callbacks still use whole words.
+**Why:** the maintainer considers it an exception, since "it's generally quite clear that the argument represents the object being manipulated".
+
+## D-028 · Storage is a repository with one function per stored value
+**Date:** 2026-12-02 · **Status:** Accepted
+**Decision:** `services/storage.js` exposes `getLastBellOpenTime`, `saveLastBellOpenTime`, `getBellCount` and `saveBellCount`. Key names and the generic localStorage helpers stay private to that file.
+**Why:** the bell counter reads as plain domain calls, and the keys the README documents are defined in one place. Proposed in the project review; the maintainer approved it.
+
+## D-029 · The first-run bell-open time is kept, renamed `findLastBellOpenTime`
+**Date:** 2026-12-02 · **Status:** Accepted
+**Decision:** on first run, the last bell open time is still worked out from YouTube's unseen count (the unseen notifications are the newest N). `estimateBellOpenedAt` is renamed `findLastBellOpenTime`.
+**Why:** it's exact, not a guess. Removing it would show 0 for notifications unread before install, which in the maintainer's words would be "interfering with the users previous unseen notifications". On the name, the maintainer: "not too verbose, just the right length to convey meaning and intention as clear as humanly possible".
+
+## D-030 · PRs link their issue with `Closes #N`; auto-closing is off
+**Date:** 2026-12-02 · **Status:** Accepted · Supersedes the `Refs #N` wording of D-019 for PR descriptions
+**Decision:**
+- The repo setting "Auto-close issues with merged linked pull requests" is off (the maintainer turned it off).
+- PR descriptions link their issue with `Closes #N`, so the PR shows under the issue's Development section. Commit messages keep `Refs #N`.
+- Agents still never close issues or move them on the board (D-019 stands).
+
+**Why:** `Refs #N` only adds a mention to the issue's history; it doesn't link the PR. The maintainer wants PRs linked, "but only if we can link multiple PRs to a single issue" (GitHub allows up to 10), and "I always close issues manually doing a manual review step and moving issues on the Project board".
+**Alternatives:** linking from the issue sidebar by hand (manual work for the maintainer; there is no API for it).

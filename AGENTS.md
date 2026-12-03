@@ -34,7 +34,7 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   The maintainer decides.
 - **Design** (D-023): group code by responsibility, one concern per file.
   - `services/` holds the logic (YouTube API calls, parsing notification data, the bell count, storage, logging).
-    `interceptors/` holds the `fetch` wrapper. `ui/` holds code that touches YouTube's page elements.
+    `interceptors/` holds the `fetch` wrapper. Code that touches YouTube's page elements would go in `ui/` (none today, D-026).
   - A file that keeps growing (`page.js` reached 300 lines and a dozen functions) is a sign to split it by responsibility.
 - **Design patterns** (D-025): when writing or reviewing code, check explicitly whether a well-known pattern fits.
   When one does, propose it to the maintainer with its trade-off, weighed against D-018. The common ones:
@@ -44,7 +44,9 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
     (`responseHandlers` in `fetch-interceptor.js`, D-024).
   - **Decorator / middleware:** wraps extra behaviour around an existing function (`interceptFetch` around `fetch`).
   - **Adapter / Facade:** one simple interface over a messy or external API (`services/youtube-api.js`).
-  - **Observer:** reacts to events or changes (the `MutationObserver` in `ui/`).
+  - **Observer:** reacts to events or changes (a `MutationObserver`, an event listener).
+  - **Repository:** one place that reads and saves stored data, with one function per value
+    (`services/storage.js`: `getLastBellOpenTime`, `saveBellCount`), so key names stay out of the logic.
   - **Factory / Builder:** one place that creates objects with many options or variants.
   - **Proxy, Command, Chain of Responsibility, State, Template Method:** rarer here; use them when the problem matches.
 - **Order in every file:**
@@ -53,6 +55,8 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   3. Functions, in step-down order: each one placed after the first function that calls it.
   4. Wiring (the `fetch` wrapper, `MutationObserver`s, event listeners, the initial call), always last.
 - **Naming** (D-020): every name says what it is, in whole words. This includes parameters and callback arguments.
+  - Exception (D-027): the argument of a one-line lambda may be short, since the collection names it:
+    `responseHandlers.find((x) => url.includes(x.path))`. Multi-line or nested callbacks use whole words.
   - No single letters or unclear abbreviations (`o`, `n`, `it`, `cfg`, `res`). Write `node`, `notification`, `youtubeConfig`, `response`.
   - Keep the nouns: `isBrowseRequest`, not `isBrowse`. Say whose data it is when it's ambiguous: `rebuildYouTubeResponse`.
   - Stay reasonable: no hyper-verbose names like `tryMainApiRequestOtherwiseCallFallbackFunction`.
@@ -85,11 +89,9 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 
 ## Architecture: what isn't obvious from the tree
 
-- Two content scripts, in two worlds (see `src/manifest.json`):
-  - `services/` + `interceptors/` run in YouTube's own page (`"world": "MAIN"`) at `document_start`, so they can
-    wrap `window.fetch` before YouTube's scripts load. This is the main mechanism.
-  - `ui/like-notification-tagger.js` + `.css` run in the isolated world and are only a backup that hides like
-    notifications already on the page.
+- One content script (see `src/manifest.json`): `services/` + `interceptors/` run in YouTube's own page
+  (`"world": "MAIN"`) at `document_start`, so they can wrap `window.fetch` before YouTube's scripts load.
+  There is deliberately no second, DOM-based way of hiding likes (D-026).
 - **No import/export in content scripts** (D-023): `manifest.json` lists the MAIN-world files in load order.
   `services/logger.js` creates `window.hideLikeNotifications`, and every later file adds its functions to it
   (`hideLikeNotifications.youtubeApi = { … }`). A file can only use what loads before it, so keep the list in order.
@@ -106,11 +108,9 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   - Opening the bell list resets YouTube's unseen count. A `browse` response containing
     `multiPageMenuNotificationSectionRenderer` means the user opened the bell.
 - Background requests reuse the headers YouTube just sent on its own `/youtubei/v1/` call, including its sign-in header.
+  Don't add default header values: without the captured sign-in header the request can't succeed anyway (D-018).
 - State lives in youtube.com's `localStorage`: `yt-hln:lastOpenedAt` and `yt-hln:count` (`services/storage.js`).
   The README documents both keys, so update its table if they change.
-- Backup detection: `ui/like-notification-tagger.css` matches the thumbs-up icon's SVG path prefix `M9.221 1.795`.
-  `ui/like-notification-tagger.js` matches the same prefix plus English-only "You got … like(s)" text.
-  Keep the prefix identical in both files.
 
 ## Gotchas
 
@@ -127,8 +127,6 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - **Stale install step:** the README's install steps say to select a `yt-hide-like-notifications` folder.
   The release zip should hold the contents of `src/`.
 - **No icons yet:** Chrome shows a plain letter. The Chrome Web Store requires a 128 px icon.
-- **English-only backup:** the text fallback in `ui/like-notification-tagger.js` only matches English. The primary checks
-  (`iconType`, icon path) work in any language.
 
 ## Keeping these instructions current
 
@@ -144,9 +142,11 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   - When the maintainer makes a decision, or you make one together, append a short numbered entry.
   - Never rewrite an old entry. Add a new entry that supersedes it.
 - **Roadmap and issues** (D-010): the roadmap lives word for word in `docs/ROADMAP.md`, one GitHub issue per step.
-  Never edit the maintainer's wording in either. Link the issue in PRs and commits with `Refs #N`.
-  - Never use `Closes`, `Fixes` or `Resolves #N`, and never close an issue or move it on the board. An issue may
-    need more than one PR, so only the maintainer decides when it's done (D-019).
+  Never edit the maintainer's wording in either.
+  - Link the issue in the PR description with `Closes #N`: it shows the PR under the issue's Development section,
+    and an issue can hold up to 10 PRs. Auto-closing is off in the repo settings, so merging doesn't close it (D-030).
+  - In commit messages use `Refs #N` only. A keyword in a commit may still close the issue.
+  - Never close an issue or move it on the board. The maintainer closes it after a manual review (D-019).
 
 ## Commits and PRs
 

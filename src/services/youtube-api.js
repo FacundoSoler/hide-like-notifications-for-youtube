@@ -30,7 +30,7 @@
     const response = await originalFetch.call(window, '/youtubei/v1/browse?prettyPrint=false', {
       method: 'POST',
       credentials: 'same-origin',
-      headers: buildRequestHeaders(youtubeConfig),
+      headers: buildRequestHeaders(),
       body: JSON.stringify({ context: clientContext, ...requestBody }),
     });
     if (!response.ok) {
@@ -39,24 +39,12 @@
     return response.json();
   }
 
-  function buildRequestHeaders(youtubeConfig) {
+  function buildRequestHeaders() {
     const headers = new Headers(lastYouTubeHeaders || undefined);
     headers.delete('content-encoding');
     headers.delete('content-length');
     headers.set('content-type', 'application/json');
-    const clientName = String(youtubeConfig.get('INNERTUBE_CONTEXT_CLIENT_NAME') ?? 1);
-    const clientVersion = String(youtubeConfig.get('INNERTUBE_CLIENT_VERSION') ?? '');
-    const accountIndex = String(youtubeConfig.get('SESSION_INDEX') ?? 0);
-    setHeaderIfMissing(headers, 'x-origin', location.origin);
-    setHeaderIfMissing(headers, 'x-youtube-client-name', clientName);
-    setHeaderIfMissing(headers, 'x-youtube-client-version', clientVersion);
-    setHeaderIfMissing(headers, 'x-goog-authuser', accountIndex);
     return headers;
-  }
-
-  function setHeaderIfMissing(headers, name, value) {
-    if (headers.has(name)) return;
-    headers.set(name, value);
   }
 
   function rememberYouTubeHeaders(input, init) {

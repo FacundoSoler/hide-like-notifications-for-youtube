@@ -1,8 +1,5 @@
-// Wraps window.fetch on youtube.com to rewrite two of YouTube's responses before the page reads them:
-//   1. The notification list (/youtubei/v1/browse): like notifications are removed.
-//   2. The bell number (/youtubei/v1/notification/get_unseen_count): replaced with the number of
-//      non-like notifications sent since the bell was last opened.
-// If anything fails, YouTube's original response is passed through untouched.
+// Wraps window.fetch on youtube.com to rewrite YouTube's responses (listed in responseHandlers)
+// before the page reads them. If anything fails, YouTube's original response is passed through untouched.
 
 (() => {
   'use strict';
@@ -15,7 +12,7 @@
     window.hideLikeNotifications.notificationsParser;
   const { computeBellCount, markBellAsOpened } = window.hideLikeNotifications.bellCounter;
   const { rememberYouTubeHeaders } = window.hideLikeNotifications.youtubeApi;
-  const { log } = window.hideLikeNotifications.logger;
+  const { log, logError } = window.hideLikeNotifications.logger;
   const originalFetch = window.fetch;
 
   const responseHandlers = [
@@ -36,7 +33,7 @@
     try {
       return await handler.handle(youtubeResponse);
     } catch (error) {
-      log('error, passing YouTube response through unchanged:', error);
+      logError('error, passing YouTube response through unchanged:', error);
       return youtubeResponse;
     }
   }

@@ -19,7 +19,7 @@ Keep both in sync.
   The maintainer decides.
 - **Design** (D-023): group code by responsibility, one concern per file.
   - `services/` holds the logic (YouTube API calls, parsing notification data, the bell count, storage, logging).
-    `interceptors/` holds the `fetch` wrapper. `ui/` holds code that touches YouTube's page elements.
+    `interceptors/` holds the `fetch` wrapper. Code that touches YouTube's page elements would go in `ui/` (none today, D-026).
   - A file that keeps growing (`page.js` reached 300 lines and a dozen functions) is a sign to split it by responsibility.
 - **Design patterns** (D-025): when writing or reviewing code, check explicitly whether a well-known pattern fits.
   When one does, propose it to the maintainer with its trade-off, weighed against D-018. The common ones:
@@ -29,7 +29,9 @@ Keep both in sync.
     (`responseHandlers` in `fetch-interceptor.js`, D-024).
   - **Decorator / middleware:** wraps extra behaviour around an existing function (`interceptFetch` around `fetch`).
   - **Adapter / Facade:** one simple interface over a messy or external API (`services/youtube-api.js`).
-  - **Observer:** reacts to events or changes (the `MutationObserver` in `ui/`).
+  - **Observer:** reacts to events or changes (a `MutationObserver`, an event listener).
+  - **Repository:** one place that reads and saves stored data, with one function per value
+    (`services/storage.js`: `getLastBellOpenTime`, `saveBellCount`), so key names stay out of the logic.
   - **Factory / Builder:** one place that creates objects with many options or variants.
   - **Proxy, Command, Chain of Responsibility, State, Template Method:** rarer here; use them when the problem matches.
 - **Order in every file:**
@@ -38,6 +40,8 @@ Keep both in sync.
   3. Functions, in step-down order: each one placed after the first function that calls it.
   4. Wiring (the `fetch` wrapper, `MutationObserver`s, event listeners, the initial call), always last.
 - **Naming** (D-020): every name says what it is, in whole words. This includes parameters and callback arguments.
+  - Exception (D-027): the argument of a one-line lambda may be short, since the collection names it:
+    `responseHandlers.find((x) => url.includes(x.path))`. Multi-line or nested callbacks use whole words.
   - No single letters or unclear abbreviations (`o`, `n`, `it`, `cfg`, `res`). Write `node`, `notification`, `youtubeConfig`, `response`.
   - Keep the nouns: `isBrowseRequest`, not `isBrowse`. Say whose data it is when it's ambiguous: `rebuildYouTubeResponse`.
   - Stay reasonable: no hyper-verbose names like `tryMainApiRequestOtherwiseCallFallbackFunction`.
