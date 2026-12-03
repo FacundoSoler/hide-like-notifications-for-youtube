@@ -3,7 +3,9 @@ body {
   margin: 0;
   padding: 12px 16px;
   font: 13px/1.4 system-ui, sans-serif;
-  color: #0f0f0f;
+  color: #f1f1f1;
+  background: #0f0f0f;
+  color-scheme: dark;
 }
 
 h1 {
@@ -13,7 +15,7 @@ h1 {
 
 .version,
 .hint {
-  color: #606060;
+  color: #aaa;
   font-size: 12px;
 }
 
@@ -42,7 +44,7 @@ h1 {
 hr {
   margin: 12px 0 0;
   border: none;
-  border-top: 1px solid #e5e5e5;
+  border-top: 1px solid #3f3f3f;
 }
 
 .actions {
@@ -54,24 +56,24 @@ hr {
   padding: 6px 12px;
   border: none;
   border-radius: 16px;
-  background: #0f0f0f;
-  color: #fff;
+  background: #f1f1f1;
+  color: #0f0f0f;
   font: inherit;
   text-decoration: none;
   cursor: pointer;
 }
 
 .button:hover {
-  background: #272727;
+  background: #d9d9d9;
 }
 
 .button.secondary {
-  background: #f2f2f2;
-  color: #0f0f0f;
+  background: #272727;
+  color: #f1f1f1;
 }
 
 .button.secondary:hover {
-  background: #e5e5e5;
+  background: #3f3f3f;
 }
 
 .star {
@@ -88,7 +90,7 @@ hr {
 }
 
 .star-icon {
-  fill: #eac54f;
+  fill: #e3b341;
 }
 
 [hidden] {
