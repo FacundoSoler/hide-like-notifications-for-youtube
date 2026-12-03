@@ -253,3 +253,13 @@ up implementation and code paths branching becomes more transparent and easy to 
 **Date:** 2026-12-02 · **Status:** Accepted
 **Decision:** on first run, the last bell open time is still worked out from YouTube's unseen count (the unseen notifications are the newest N). `estimateBellOpenedAt` is renamed `findLastBellOpenTime`.
 **Why:** it's exact, not a guess. Removing it would show 0 for notifications unread before install, which in the maintainer's words would be "interfering with the users previous unseen notifications". On the name, the maintainer: "not too verbose, just the right length to convey meaning and intention as clear as humanly possible".
+
+## D-030 · PRs link their issue with `Closes #N`; auto-closing is off
+**Date:** 2026-12-02 · **Status:** Accepted · Supersedes the `Refs #N` wording of D-019 for PR descriptions
+**Decision:**
+- The repo setting "Auto-close issues with merged linked pull requests" is off (the maintainer turned it off).
+- PR descriptions link their issue with `Closes #N`, so the PR shows under the issue's Development section. Commit messages keep `Refs #N`.
+- Agents still never close issues or move them on the board (D-019 stands).
+
+**Why:** `Refs #N` only adds a mention to the issue's history; it doesn't link the PR. The maintainer wants PRs linked, "but only if we can link multiple PRs to a single issue" (GitHub allows up to 10), and "I always close issues manually doing a manual review step and moving issues on the Project board".
+**Alternatives:** linking from the issue sidebar by hand (manual work for the maintainer; there is no API for it).
