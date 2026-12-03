@@ -1,0 +1,51 @@
+name: Bug report
+description: Something isn't working, or YouTube behaves differently with the extension on.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please first check whether the problem also happens with the extension turned off
+        (`chrome://extensions`, then reload the YouTube tab). If it does, it's a YouTube issue rather than this extension's.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open youtube.com
+        2. Click the notification bell
+        3. ...
+  - type: textarea
+    id: console-lines
+    attributes:
+      label: "[YT-HLN] console lines"
+      description: DevTools (F12) → Console, filter by `[YT-HLN]`, and paste the lines. Remove anything personal first.
+      render: text
+  - type: dropdown
+    id: happens-without-extension
+    attributes:
+      label: Does it also happen with the extension turned off?
+      options:
+        - "No, only with the extension on"
+        - "Yes, also with it off"
+        - "I didn't check"
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version
+      description: Shown on the extension's card in chrome://extensions.
+      placeholder: "2.0.0"
+  - type: input
+    id: browser-version
+    attributes:
+      label: Chrome version
+      description: chrome://version, first line.

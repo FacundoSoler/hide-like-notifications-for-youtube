@@ -6,6 +6,8 @@
   'use strict';
 
   const MAX_NOTIFICATION_PAGES = 4; // pages loaded per recount (~25 notifications each)
+  // YouTube's own bell request waits for the recount, so a slow or stuck one must give up and let it through.
+  const RECOUNT_TIME_LIMIT_MS = 5000;
 
   const { getLastBellOpenTime, saveLastBellOpenTime, getBellCount, saveBellCount } =
     window.hideLikeNotifications.storage;
@@ -42,8 +44,15 @@
   }
 
   async function countNewNonLikeNotifications(youtubeUnseenCount) {
+    const abortSignal = AbortSignal.timeout(RECOUNT_TIME_LIMIT_MS);
+    const notifications = await getRecentNotifications(youtubeUnseenCount, getLastBellOpenTime(), abortSignal);
+    // YouTube says something is unseen, so an empty list means its data changed or we were signed out.
+    if (notifications.length === 0) {
+      throw new Error('notification list came back empty');
+    }
+
+    // Read again: the bell may have been opened while the pages were loading.
     const savedLastBellOpenTime = getLastBellOpenTime();
-    const notifications = await getRecentNotifications(youtubeUnseenCount, savedLastBellOpenTime);
     const lastBellOpenTime = savedLastBellOpenTime ?? rememberLastBellOpenTime(notifications, youtubeUnseenCount);
 
     const newNotifications = notifications.filter((notification) => notification.sentAt > lastBellOpenTime);
@@ -53,12 +62,12 @@
     return newNonLikeCount;
   }
 
-  async function getRecentNotifications(youtubeUnseenCount, lastBellOpenTime) {
+  async function getRecentNotifications(youtubeUnseenCount, lastBellOpenTime, abortSignal) {
     const notifications = [];
     let nextPageToken = null;
 
     for (let pageIndex = 0; pageIndex < MAX_NOTIFICATION_PAGES; pageIndex++) {
-      const page = await getNotificationsPage(nextPageToken);
+      const page = await getNotificationsPage(nextPageToken, abortSignal);
       notifications.push(...page.notifications);
       nextPageToken = page.nextPageToken;
 
@@ -91,7 +100,7 @@
       .map((notification) => notification.sentAt)
       .sort((first, second) => second - first);
     if (youtubeUnseenCount < sentTimesNewestFirst.length) return sentTimesNewestFirst[youtubeUnseenCount];
-    const oldestSentAt = sentTimesNewestFirst[sentTimesNewestFirst.length - 1] ?? 1;
+    const oldestSentAt = sentTimesNewestFirst[sentTimesNewestFirst.length - 1];
     return oldestSentAt - 1;
   }
 

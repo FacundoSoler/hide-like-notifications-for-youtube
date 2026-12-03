@@ -41,7 +41,10 @@
   async function handleUnseenCountResponse(youtubeResponse) {
     const responseBody = await youtubeResponse.clone().json();
     const unseenCountAction = findUnseenCountAction(responseBody);
-    if (!unseenCountAction) return youtubeResponse;
+    if (!unseenCountAction) {
+      logError('bell count response not recognised (YouTube may have changed it), passing it through unchanged');
+      return youtubeResponse;
+    }
 
     const youtubeUnseenCount = unseenCountAction.unseenCount;
     const bellCount = await computeBellCount(youtubeUnseenCount);

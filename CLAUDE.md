@@ -8,7 +8,7 @@ Use this file only for Claude Code–specific workflow.
 - Claude Code reads AGENTS.md only through the `@AGENTS.md` import above. Keep the import on the first line.
 - The shell is Windows. Use PowerShell or Git Bash syntax.
 - When you verify a change, there is no build to run. Re-read the change against the Gotchas in AGENTS.md
-  (fail open, README privacy promise) and run the Vitest suite once it exists. The task isn't done if a test fails.
+  (fail open, README privacy promise) and run `npm test`. The task isn't done if a test fails.
   - Tell the maintainer what to check by hand in Chrome, including which `[YT-HLN]` log lines to expect.
 - Do not drive the maintainer's real browser or YouTube account unless asked. The extension's background
   fetch can mark their notifications as seen on every device.
