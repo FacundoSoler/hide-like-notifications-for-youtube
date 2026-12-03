@@ -7,12 +7,15 @@
   const UNSEEN_COUNT_PATH = '/youtubei/v1/notification/get_unseen_count';
   const BROWSE_PATH = '/youtubei/v1/browse';
   const YOUTUBE_API_PATH = '/youtubei/v1/';
+  // What Chrome's fetch throws when the connection drops, and what AbortSignal.timeout throws at the time limit.
+  const NETWORK_FAILURE_MESSAGE = 'Failed to fetch';
+  const TIMEOUT_ERROR_NAME = 'TimeoutError';
 
   const { containsNotifications, isBellListOpened, findUnseenCountAction, removeLikes } =
     window.hideLikeNotifications.notificationsParser;
   const { computeBellCount, markBellAsOpened } = window.hideLikeNotifications.bellCounter;
   const { rememberYouTubeHeaders } = window.hideLikeNotifications.youtubeApi;
-  const { log, logError } = window.hideLikeNotifications.logger;
+  const { log, logWarning, logError } = window.hideLikeNotifications.logger;
   const originalFetch = window.fetch;
 
   const responseHandlers = [
@@ -33,9 +36,23 @@
     try {
       return await handler.handle(youtubeResponse);
     } catch (error) {
-      logError('error, passing YouTube response through unchanged:', error);
+      reportHandlerFailure(error);
       return youtubeResponse;
     }
+  }
+
+  // YouTube asks for the bell count again soon, so a temporary network problem fixes itself: warn, don't report.
+  function reportHandlerFailure(error) {
+    if (isTemporaryNetworkProblem(error)) {
+      logWarning('temporary network problem, passing YouTube response through unchanged:', error);
+      return;
+    }
+    logError('error, passing YouTube response through unchanged:', error);
+  }
+
+  function isTemporaryNetworkProblem(error) {
+    if (error?.name === TIMEOUT_ERROR_NAME) return true;
+    return error instanceof TypeError && error.message === NETWORK_FAILURE_MESSAGE;
   }
 
   async function handleUnseenCountResponse(youtubeResponse) {

@@ -2,7 +2,7 @@
 
 A small Chrome extension (Manifest V3) that hides YouTube's "You got N likes" notifications and leaves them
 out of the number on the notification bell. Replies, comments and uploads stay. It runs only on
-`https://www.youtube.com/*`, has no server, no popup and no Chrome `permissions`, and is plain JavaScript
+`https://www.youtube.com/*`, has no server, no options page and no Chrome `permissions`, and is plain JavaScript
 with no dependencies and no build step.
 
 ## Commands
@@ -93,9 +93,13 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 
 ## Architecture: what isn't obvious from the tree
 
-- One content script (see `src/manifest.json`): `services/` + `interceptors/` run in YouTube's own page
+- Page scripts (see `src/manifest.json`): `services/` + `interceptors/` run in YouTube's own page
   (`"world": "MAIN"`) at `document_start`, so they can wrap `window.fetch` before YouTube's scripts load.
   There is deliberately no second, DOM-based way of hiding likes (D-026).
+- Error reporting (#4, D-035, D-036): page scripts can't use `chrome.*`, so `logError` also fires a `yt-hln:error` page event.
+  `bridge/error-relay.js` (isolated world, same `localStorage`) saves the last 20 under `yt-hln:errors` and answers the popup;
+  `background/error-badge.js` sets the global "!" badge. The popup shows only the count; the lines go into the bug report. The event name is duplicated in `logger.js` and `error-relay.js`: keep them identical.
+  `logError` runs inside fail-open catch blocks, so it must never throw.
 - **No import/export in content scripts** (D-023): `manifest.json` lists the MAIN-world files in load order.
   `services/logger.js` creates `window.hideLikeNotifications`, and every later file adds its functions to it
   (`hideLikeNotifications.youtubeApi = { … }`). A file can only use what loads before it, so keep the list in order.
@@ -108,6 +112,8 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
     YouTube's response waits for that recount, so the whole recount has a 5-second limit (`RECOUNT_TIME_LIMIT_MS`).
 - Data we can't use (an empty list, a notification without a send time) throws instead of counting 0.
   The `try` in `interceptFetch` then logs it and hands YouTube its own number (D-032).
+  Timeouts and dropped connections go to `logWarning` instead: console only, not saved or reported, since YouTube
+  asks for the bell count again soon. No retries: each one is another background fetch (D-037).
 - Facts the bell count relies on (from HAR captures of the real site):
   - `notificationId` is the time the notification was sent, in microseconds. `notifications-parser.js` converts it
     to milliseconds; every time in the code is milliseconds since epoch, like `Date.now()`.
@@ -116,8 +122,9 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
     `multiPageMenuNotificationSectionRenderer` means the user opened the bell.
 - Background requests reuse the headers YouTube just sent on its own `/youtubei/v1/` call, including its sign-in header.
   Don't add default header values: without the captured sign-in header the request can't succeed anyway (D-018).
-- State lives in youtube.com's `localStorage`: `yt-hln:lastOpenedAt` and `yt-hln:count` (`services/storage.js`).
-  The README documents both keys, so update its table if they change.
+- State lives in youtube.com's `localStorage`: `yt-hln:lastOpenedAt` and `yt-hln:count` (`services/storage.js`),
+  and `yt-hln:errors` (`bridge/error-relay.js`, which can't reach `storage.js`). The README documents all three keys,
+  so update its table if they change.
 
 ## Gotchas
 
@@ -127,7 +134,7 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   on YouTube's side, so the user's phone bell can clear. The README documents this. Don't make it worse
   (for example by recounting more often) without asking.
 - **The README is a privacy promise.** It says: no `permissions`, requests only to youtube.com, nothing
-  stored beyond the two keys, no cookies read, no data sent anywhere. Any change that alters one of those (for example
+  stored beyond the three keys, no cookies read, no data sent anywhere. Any change that alters one of those (for example
   `chrome.storage`, which needs the `storage` permission) must update the README in the same commit.
 - **Name mismatch:** `manifest.json` says "YouTube - Hide Like Notifications". The README and repo say
   "Hide Like Notifications for YouTube". The final name is undecided. Don't rename anything without asking.

@@ -289,3 +289,18 @@ up implementation and code paths branching becomes more transparent and easy to 
 **Date:** 2026-12-03 · **Status:** Accepted
 **Decision:** `.github/workflows/test.yml` runs `npm ci` and `npm test` on Node 20 for every pull request and every push to `main`. It only reads the repository: no secrets, no deployment.
 **Why:** the maintainer asked whether CI makes sense for an extension that isn't a hosted app. It does: it checks every PR before the maintainer reviews or merges it, and it's free for public repositories. In the maintainer's words: "If so, that would be good."
+
+## D-035 · Issue #4: in-tab error list, "!" badge and a pre-filled Report button
+**Date:** 2026-12-03 · **Status:** Accepted
+**Decision:** errors stay in the user's browser. `logError` announces each error as a page event; an isolated-world relay keeps the last 20 in the tab's memory (no new storage key), a background service worker shows a per-tab "!" badge, and a minimal popup lists the errors with **Report an issue**, which opens the GitHub bug form pre-filled with versions and error lines. No permissions are added. The popup is built inside #4; #7 adds feature toggles to it later.
+**Why:** the maintainer chose option A over remote error tracking (breaks the README privacy promise) and an automated watchdog (needs a signed-in test account, fragile). GitHub emails the maintainer about each new issue, which covers "email when it breaks". In the maintainer's words: "We can engineer something more complex later on."
+
+## D-036 · Extension errors are saved and shared across tabs; the popup shows only their count
+**Date:** 2026-12-03 · **Status:** Accepted (supersedes the "in memory, per tab" part of D-035)
+**Decision:** the relay saves the last 20 extension errors in youtube.com's `localStorage` (`yt-hln:errors`), so every YouTube tab shares one list and it survives a reload. The "!" badge is global while errors exist. The popup ("Hide Like Notifications for YouTube") shows "Extension errors: N", a **Clear errors** button, and **Report an issue**; the error lines appear only in the pre-filled bug report. Still no permissions (`chrome.storage` would need `storage`).
+**Why:** per-tab memory lost the errors on reload, right when the user would want to report them, and "this tab" confused the maintainer. Showing raw error lines could confuse users and invite spam reports; in the bug form they still see and can edit them before submitting.
+
+## D-037 · Network hiccups are warnings, not errors; no retries
+**Date:** 2026-12-03 · **Status:** Accepted
+**Decision:** when the background recount hits the 5-second limit (`TimeoutError`) or the connection drops (`TypeError: Failed to fetch`), the extension logs a yellow `[YT-HLN]` warning with `logWarning`: console only, not saved, no badge, not in reports. Every other failure, including HTTP error statuses, stays a saved, reportable error. No retries and no "badge after N errors" threshold.
+**Why:** the maintainer asked how to cushion network stutters. YouTube asks for the bell count again on every page load and periodically, so a failed recount fixes itself. A retry would hold YouTube's bell request longer and add a background fetch, which can clear the bell on other devices. A count threshold would barely delay real breakages (they fail on every request) while still flagging blips spread over weeks.

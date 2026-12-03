@@ -6,9 +6,11 @@ import { createFakeYouTube, readUnseenCount } from './helpers/fake-youtube.js';
 import { BROWSE_URL, UNSEEN_COUNT_URL, jsonResponse, notificationsPageBody } from './helpers/youtube-responses.js';
 
 let consoleError;
+let consoleWarn;
 
 beforeEach(() => {
   consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+  consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   vi.spyOn(console, 'log').mockImplementation(() => {});
 });
 
@@ -90,6 +92,72 @@ describe('bell count: failures hand YouTube its own number', () => {
 
     expect(await readUnseenCount(await pendingResponse)).toBe(3);
     expect(AbortSignal.timeout).toHaveBeenCalledWith(5000);
+  });
+
+  it('only warns about the time limit (a temporary problem), so it isn\'t saved or reported as an error', async () => {
+    const timeLimit = new AbortController();
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeLimit.signal);
+    const youtube = createFakeYouTube({
+      unseenCount: 3,
+      storedEntries: { 'yt-hln:lastOpenedAt': '1000' },
+      backgroundResponse: (init) => new Promise((resolve, reject) => {
+        init.signal.addEventListener('abort', () => reject(init.signal.reason));
+      }),
+    });
+    const announcedErrors = [];
+    youtube.page.addEventListener('yt-hln:error', (event) => announcedErrors.push(event.detail));
+
+    const pendingResponse = youtube.getUnseenCount();
+    await vi.waitFor(() => expect(youtube.backgroundRequests).toHaveLength(1));
+    timeLimit.abort(new DOMException('time limit reached', 'TimeoutError'));
+    await pendingResponse;
+
+    expect(consoleWarn).toHaveBeenCalledWith('[YT-HLN]', expect.stringContaining('temporary network problem'),
+      expect.any(DOMException));
+    expect(consoleError).not.toHaveBeenCalled();
+    expect(announcedErrors).toEqual([]);
+  });
+
+  it('only warns when the connection drops during the background request', async () => {
+    const youtube = createFakeYouTube({
+      unseenCount: 3,
+      storedEntries: { 'yt-hln:lastOpenedAt': '1000' },
+      backgroundResponse: () => Promise.reject(new TypeError('Failed to fetch')),
+    });
+    const announcedErrors = [];
+    youtube.page.addEventListener('yt-hln:error', (event) => announcedErrors.push(event.detail));
+
+    expect(await readUnseenCount(await youtube.getUnseenCount())).toBe(3);
+    expect(consoleWarn).toHaveBeenCalledWith('[YT-HLN]', expect.stringContaining('temporary network problem'),
+      expect.any(TypeError));
+    expect(announcedErrors).toEqual([]);
+  });
+
+  it('still reports other TypeErrors (bugs) as errors, not as network problems', async () => {
+    const youtube = createFakeYouTube({
+      unseenCount: 3,
+      storedEntries: { 'yt-hln:lastOpenedAt': '1000' },
+      backgroundResponse: () => Promise.reject(new TypeError('Cannot read properties of undefined')),
+    });
+    const announcedErrors = [];
+    youtube.page.addEventListener('yt-hln:error', (event) => announcedErrors.push(event.detail));
+
+    expect(await readUnseenCount(await youtube.getUnseenCount())).toBe(3);
+    expect(consoleWarn).not.toHaveBeenCalled();
+    expect(announcedErrors).toEqual([expect.stringContaining('Cannot read properties of undefined')]);
+  });
+
+  it('still reports a failed HTTP status as an error', async () => {
+    const youtube = createFakeYouTube({
+      unseenCount: 3,
+      storedEntries: { 'yt-hln:lastOpenedAt': '1000' },
+      backgroundResponse: () => new Response('', { status: 503 }),
+    });
+    const announcedErrors = [];
+    youtube.page.addEventListener('yt-hln:error', (event) => announcedErrors.push(event.detail));
+
+    expect(await readUnseenCount(await youtube.getUnseenCount())).toBe(3);
+    expect(announcedErrors).toEqual([expect.stringContaining('browse HTTP 503')]);
   });
 
   it('lets later bell requests recount after a stuck one gave up', async () => {
