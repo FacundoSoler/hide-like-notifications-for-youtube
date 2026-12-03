@@ -6,8 +6,8 @@ describe('manifest', () => {
   const manifest = readManifest();
   const [pageScript, errorRelayScript] = manifest.content_scripts;
 
-  it('asks for no permissions (README privacy promise)', () => {
-    expect(manifest.permissions).toBeUndefined();
+  it('asks only for "storage", for the popup switch, and no site access (README privacy promise)', () => {
+    expect(manifest.permissions).toEqual(['storage']);
     expect(manifest.host_permissions).toBeUndefined();
     expect(manifest.optional_permissions).toBeUndefined();
   });

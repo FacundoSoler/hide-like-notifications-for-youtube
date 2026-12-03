@@ -1,15 +1,18 @@
 // The extension's popup: the "Hide like notifications" toggle, how many extension errors were saved,
 // a Report button and a Clear button. The error lines themselves only appear in the bug report,
 // where the user reviews them before submitting.
+// The toggle is saved in chrome.storage, so it works on any tab; bridge/settings-relay.js copies it to YouTube.
 
 (() => {
   'use strict';
+
+  const HIDE_LIKES_KEY = 'yt-hln:hideLikes'; // same key as in bridge/settings-relay.js
 
   const { buildReportUrl, getBrowserVersion } = window.hideLikeNotifications.reportLink;
 
   async function showPopup() {
     const extensionVersion = chrome.runtime.getManifest().version;
-    const isHidingLikes = await askYouTubeTab({ type: 'get-hide-likes' });
+    const isHidingLikes = await getHideLikes();
     const savedErrors = await askYouTubeTab({ type: 'get-saved-errors' });
 
     document.getElementById('version').textContent = `Version ${extensionVersion}`;
@@ -33,6 +36,17 @@
     }
   }
 
+  // Returns null when the setting can't be read, which leaves the toggle disabled.
+  async function getHideLikes() {
+    try {
+      const savedSettings = await chrome.storage.local.get(HIDE_LIKES_KEY);
+      return savedSettings[HIDE_LIKES_KEY] === true;
+    } catch (error) {
+      console.error('[YT-HLN] could not read the "Hide like notifications" setting:', error);
+      return null;
+    }
+  }
+
   function showHideLikesSetting(isHidingLikes) {
     const toggle = document.getElementById('hide-likes');
     toggle.disabled = isHidingLikes === null;
@@ -45,7 +59,7 @@
     clearButton.hidden = true;
     if (savedErrors === null) {
       status.textContent = 'Open a YouTube tab (or reload it after installing or updating) '
-        + 'to change the setting and check for extension errors.';
+        + 'to check for extension errors.';
       return;
     }
     if (savedErrors.length === 0) {
@@ -61,8 +75,18 @@
 
   async function changeHideLikes(event) {
     event.target.disabled = true;
-    const isHidingLikes = await askYouTubeTab({ type: 'set-hide-likes', isOn: event.target.checked });
+    const isHidingLikes = await saveHideLikes(event.target.checked);
     showHideLikesSetting(isHidingLikes);
+  }
+
+  // Returns the setting as saved, so the popup shows the truth even if saving failed.
+  async function saveHideLikes(isOn) {
+    try {
+      await chrome.storage.local.set({ [HIDE_LIKES_KEY]: isOn });
+    } catch (error) {
+      console.error('[YT-HLN] could not save the "Hide like notifications" setting:', error);
+    }
+    return getHideLikes();
   }
 
   async function clearErrors() {

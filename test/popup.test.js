@@ -2,7 +2,9 @@
 // It runs popup/report-link.js and popup/popup.js against a fake popup page and a fake YouTube tab.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { runScript } from './helpers/load-extension.js';
+import { createChromeStorage, runScript } from './helpers/load-extension.js';
+
+const HIDE_LIKES_KEY = 'yt-hln:hideLikes';
 
 const POPUP_ELEMENT_IDS = ['version', 'hide-likes', 'status', 'report', 'clear'];
 
@@ -31,11 +33,13 @@ function createElement() {
 }
 
 // youtubeTab: how the active tab answers popup requests, or null when no extension script answers (not YouTube).
-function openPopup(youtubeTab) {
+// savedSettings: what chrome.storage holds when the popup opens. prepareChrome: changes the fake before the popup runs.
+function openPopup(youtubeTab, savedSettings = {}, prepareChrome = () => {}) {
   const document = createPopupPage();
   const window = {};
   const chrome = {
     runtime: { getManifest: () => ({ version: '2.1.0' }) },
+    storage: createChromeStorage(savedSettings),
     tabs: {
       query: async () => [{ id: 7 }],
       sendMessage: vi.fn(async (tabId, request) => {
@@ -45,20 +49,16 @@ function openPopup(youtubeTab) {
     },
   };
   const navigator = { userAgent: 'Mozilla/5.0 Chrome/131.0.6778.86 Safari/537.36' };
+  prepareChrome(chrome);
 
   runScript('popup/report-link.js', { window });
   runScript('popup/popup.js', { window, document, chrome, navigator });
   return { elements: document.elements, chrome };
 }
 
-function createYouTubeTab({ isHidingLikes = false, savedErrors = [] } = {}) {
-  const tabState = { isHidingLikes, savedErrors };
+function createYouTubeTab({ savedErrors = [] } = {}) {
+  const tabState = { savedErrors };
   const answersByType = {
-    'get-hide-likes': () => tabState.isHidingLikes,
-    'set-hide-likes': (request) => {
-      tabState.isHidingLikes = request.isOn;
-      return tabState.isHidingLikes;
-    },
     'get-saved-errors': () => tabState.savedErrors,
     'clear-saved-errors': () => {
       tabState.savedErrors = [];
@@ -73,7 +73,7 @@ async function waitForPopup(elements) {
 }
 
 describe('popup: the "Hide like notifications" switch', () => {
-  it('shows the switch off by default on a YouTube tab, and lets the user change it', async () => {
+  it('shows the switch off by default, and lets the user change it', async () => {
     const { elements } = openPopup(createYouTubeTab());
     await waitForPopup(elements);
 
@@ -81,14 +81,14 @@ describe('popup: the "Hide like notifications" switch', () => {
     expect(elements['hide-likes'].disabled).toBe(false);
   });
 
-  it('shows the switch on when the YouTube tab says hiding is on', async () => {
-    const { elements } = openPopup(createYouTubeTab({ isHidingLikes: true }));
+  it('shows the switch on when it was saved on', async () => {
+    const { elements } = openPopup(createYouTubeTab(), { [HIDE_LIKES_KEY]: true });
     await waitForPopup(elements);
 
     expect(elements['hide-likes'].checked).toBe(true);
   });
 
-  it('saves the new value through the YouTube tab and shows what was saved', async () => {
+  it('saves the new value in chrome.storage and shows what was saved', async () => {
     const { elements, chrome } = openPopup(createYouTubeTab());
     await waitForPopup(elements);
     const toggle = elements['hide-likes'];
@@ -96,37 +96,52 @@ describe('popup: the "Hide like notifications" switch', () => {
     toggle.checked = true;
     await toggle.trigger('change', { target: toggle });
 
-    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(7, { type: 'set-hide-likes', isOn: true });
+    expect(chrome.storage.entries[HIDE_LIKES_KEY]).toBe(true);
     expect(toggle.checked).toBe(true);
     expect(toggle.disabled).toBe(false);
   });
 
-  it('shows the switch off and disabled when the tab isn\'t YouTube (nothing answers)', async () => {
-    const { elements } = openPopup(null);
+  it('works on a tab that isn\'t YouTube, where only the error count needs a YouTube tab', async () => {
+    const { elements, chrome } = openPopup(null, { [HIDE_LIKES_KEY]: true });
     await waitForPopup(elements);
+    const toggle = elements['hide-likes'];
 
-    expect(elements['hide-likes'].checked).toBe(false);
-    expect(elements['hide-likes'].disabled).toBe(true);
+    expect(toggle.checked).toBe(true);
+    expect(toggle.disabled).toBe(false);
     expect(elements.status.textContent).toContain('Open a YouTube tab');
+
+    toggle.checked = false;
+    await toggle.trigger('change', { target: toggle });
+
+    expect(chrome.storage.entries[HIDE_LIKES_KEY]).toBe(false);
+    expect(toggle.checked).toBe(false);
   });
 
-  it('shows the switch off and disabled when saving fails because the tab stopped answering', async () => {
-    let isAnswering = true;
-    const youtubeTab = createYouTubeTab();
-    const { elements, chrome } = openPopup(youtubeTab);
+  it('shows the switch as saved, and logs, when saving fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { elements, chrome } = openPopup(createYouTubeTab());
     await waitForPopup(elements);
-    chrome.tabs.sendMessage.mockImplementation(async (tabId, request) => {
-      if (!isAnswering) throw new Error('Extension context invalidated.');
-      return youtubeTab(request);
-    });
-    isAnswering = false;
+    chrome.storage.local.set.mockRejectedValue(new Error('quota exceeded'));
     const toggle = elements['hide-likes'];
 
     toggle.checked = true;
     await toggle.trigger('change', { target: toggle });
 
     expect(toggle.checked).toBe(false);
-    expect(toggle.disabled).toBe(true);
+    expect(toggle.disabled).toBe(false);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('could not save'), expect.any(Error));
+  });
+
+  it('shows the switch off and disabled, and logs, when the setting can\'t be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { elements } = openPopup(createYouTubeTab(), {}, (chrome) => {
+      chrome.storage.local.get.mockRejectedValue(new Error('Extension context invalidated.'));
+    });
+    await waitForPopup(elements);
+
+    expect(elements['hide-likes'].checked).toBe(false);
+    expect(elements['hide-likes'].disabled).toBe(true);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('could not read'), expect.any(Error));
   });
 });
 

@@ -1,5 +1,5 @@
-// Issue #7: the popup's "Hide like notifications" toggle is saved in youtube.com's localStorage
-// through bridge/settings-relay.js, so services/storage.js can read it without any Chrome permission.
+// Issue #7: the popup saves its "Hide like notifications" toggle in chrome.storage, so it works on any tab.
+// bridge/settings-relay.js copies it into youtube.com's localStorage, where services/storage.js reads it.
 
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,77 +15,88 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function loadSettingsRelay(localStorage = createLocalStorage()) {
-  const chrome = createChromeApi();
+async function loadSettingsRelay({ savedSettings = {}, localStorage = createLocalStorage() } = {}) {
+  const chrome = createChromeApi(savedSettings);
   runScript('bridge/settings-relay.js', { chrome, localStorage });
+  await vi.waitFor(() => expect(chrome.storage.local.get).toHaveBeenCalled());
   return { chrome, localStorage };
 }
 
-function askRelay(chrome, request) {
-  const [response] = chrome.deliverMessage(request);
-  return response;
-}
-
 describe('bridge/settings-relay.js', () => {
-  it('reports hiding as off by default, when nothing is saved', () => {
-    const { chrome } = loadSettingsRelay();
+  it('copies "off" to the page when nothing is saved (the default)', async () => {
+    const { localStorage } = await loadSettingsRelay();
 
-    expect(askRelay(chrome, { type: 'get-hide-likes' })).toBe(false);
+    await vi.waitFor(() => expect(localStorage.getItem(HIDE_LIKES_KEY)).toBe('off'));
   });
 
-  it('saves "on" when the toggle is turned on, and answers with the saved value', () => {
-    const { chrome, localStorage } = loadSettingsRelay();
+  it('copies "on" to the page when the popup saved it before this page loaded', async () => {
+    const { localStorage } = await loadSettingsRelay({ savedSettings: { [HIDE_LIKES_KEY]: true } });
 
-    expect(askRelay(chrome, { type: 'set-hide-likes', isOn: true })).toBe(true);
+    await vi.waitFor(() => expect(localStorage.getItem(HIDE_LIKES_KEY)).toBe('on'));
+  });
+
+  it('copies every change the popup saves while the page is open', async () => {
+    const { chrome, localStorage } = await loadSettingsRelay();
+
+    await chrome.storage.local.set({ [HIDE_LIKES_KEY]: true });
     expect(localStorage.getItem(HIDE_LIKES_KEY)).toBe('on');
-    expect(askRelay(chrome, { type: 'get-hide-likes' })).toBe(true);
-  });
 
-  it('saves "off" when the toggle is turned off', () => {
-    const { chrome, localStorage } = loadSettingsRelay(createLocalStorage({ [HIDE_LIKES_KEY]: 'on' }));
-
-    expect(askRelay(chrome, { type: 'set-hide-likes', isOn: false })).toBe(false);
+    await chrome.storage.local.set({ [HIDE_LIKES_KEY]: false });
     expect(localStorage.getItem(HIDE_LIKES_KEY)).toBe('off');
   });
 
-  it('uses the same key and value that services/storage.js reads', () => {
+  it('ignores changes to other saved values', async () => {
+    const { chrome, localStorage } = await loadSettingsRelay({ savedSettings: { [HIDE_LIKES_KEY]: true } });
+    await vi.waitFor(() => expect(localStorage.getItem(HIDE_LIKES_KEY)).toBe('on'));
+
+    await chrome.storage.local.set({ 'something-else': false });
+
+    expect(localStorage.getItem(HIDE_LIKES_KEY)).toBe('on');
+  });
+
+  it('uses the same key and values as services/storage.js and the popup', () => {
     const storageSource = readFileSync(new URL('../src/services/storage.js', import.meta.url), 'utf8');
+    const popupSource = readFileSync(new URL('../src/popup/popup.js', import.meta.url), 'utf8');
 
     expect(storageSource).toContain(`'${HIDE_LIKES_KEY}'`);
     expect(storageSource).toContain('HIDE_LIKES_ON = \'on\'');
+    expect(popupSource).toContain(`'${HIDE_LIKES_KEY}'`);
   });
 
-  it('answers with the real saved value, and logs, when saving fails', () => {
+  it('logs, and leaves the page\'s copy alone, when chrome.storage can\'t be read', async () => {
+    const chrome = createChromeApi();
+    chrome.storage.local.get.mockRejectedValue(new Error('Extension context invalidated.'));
+    const localStorage = createLocalStorage({ [HIDE_LIKES_KEY]: 'on' });
+
+    runScript('bridge/settings-relay.js', { chrome, localStorage });
+
+    await vi.waitFor(() => expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining('could not read'),
+      expect.any(Error),
+    ));
+    expect(localStorage.getItem(HIDE_LIKES_KEY)).toBe('on');
+  });
+
+  it('logs when the page\'s localStorage can\'t be written', async () => {
     const brokenLocalStorage = createLocalStorage();
     brokenLocalStorage.setItem = () => { throw new Error('quota exceeded'); };
-    const { chrome } = loadSettingsRelay(brokenLocalStorage);
 
-    expect(askRelay(chrome, { type: 'set-hide-likes', isOn: true })).toBe(false);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('could not save'), expect.any(Error));
+    await loadSettingsRelay({ localStorage: brokenLocalStorage });
+
+    await vi.waitFor(() => expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining('could not save'),
+      expect.any(Error),
+    ));
   });
 
-  it('reports off, and logs, when localStorage can\'t be read', () => {
-    const brokenLocalStorage = { getItem: () => { throw new Error('disabled'); } };
-    const { chrome } = loadSettingsRelay(brokenLocalStorage);
-
-    expect(askRelay(chrome, { type: 'get-hide-likes' })).toBe(false);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('could not read'), expect.any(Error));
-  });
-
-  it('answers only its own requests, leaving the error requests to the error relay', () => {
-    const { chrome } = loadSettingsRelay();
-
-    expect(chrome.deliverMessage({ type: 'get-saved-errors' })).toEqual([]);
-  });
-
-  it('shares the tab with the error relay: every popup request gets exactly one answer', () => {
+  it('leaves every popup request to the error relay, which answers each one exactly once', () => {
     const chrome = createChromeApi();
     const localStorage = createLocalStorage();
     runScript('bridge/error-relay.js', { window: new EventTarget(), chrome, localStorage });
     runScript('bridge/settings-relay.js', { chrome, localStorage });
 
-    for (const type of ['get-hide-likes', 'set-hide-likes', 'get-saved-errors', 'clear-saved-errors']) {
-      expect(chrome.deliverMessage({ type, isOn: true }), type).toHaveLength(1);
+    for (const type of ['get-saved-errors', 'clear-saved-errors']) {
+      expect(chrome.deliverMessage({ type }), type).toHaveLength(1);
     }
   });
 });

@@ -40,7 +40,7 @@ export function runScript(file, globals) {
 }
 
 // A stand-in for the chrome.* APIs the relay and background scripts use. Messages sent to listeners are recorded.
-export function createChromeApi() {
+export function createChromeApi(savedSettings = {}) {
   const messageListeners = [];
   return {
     runtime: {
@@ -51,11 +51,32 @@ export function createChromeApi() {
       setBadgeText: vi.fn(),
       setBadgeBackgroundColor: vi.fn(),
     },
+    storage: createChromeStorage(savedSettings),
     deliverMessage(message, sender = {}) {
       const responses = [];
       messageListeners.forEach((listener) => listener(message, sender, (response) => responses.push(response)));
       return responses;
     },
+  };
+}
+
+// A stand-in for chrome.storage: local.get/set, and onChanged listeners told about every set, like Chrome does.
+export function createChromeStorage(initialEntries = {}) {
+  const entries = { ...initialEntries };
+  const changeListeners = [];
+  return {
+    local: {
+      get: vi.fn(async (key) => (key in entries ? { [key]: entries[key] } : {})),
+      set: vi.fn(async (items) => {
+        const changes = Object.fromEntries(
+          Object.entries(items).map(([key, newValue]) => [key, { oldValue: entries[key], newValue }]),
+        );
+        Object.assign(entries, items);
+        changeListeners.forEach((listener) => listener(changes, 'local'));
+      }),
+    },
+    onChanged: { addListener: (listener) => changeListeners.push(listener) },
+    entries,
   };
 }
 
