@@ -1,6 +1,8 @@
-// The popup: the "Hide like notifications" switch (#7) and the extension errors with Report and Clear (#4).
+// The popup: the "Hide all LIKES notifications" switch (#7), the extension errors with Report and Clear (#4)
+// and the Star on GitHub link.
 // It runs popup/report-link.js and popup/popup.js against a fake popup page and a fake YouTube tab.
 
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runScript } from './helpers/load-extension.js';
 
@@ -72,7 +74,7 @@ async function waitForPopup(elements) {
   await vi.waitFor(() => expect(elements.status.textContent).not.toBe(''));
 }
 
-describe('popup: the "Hide like notifications" switch', () => {
+describe('popup: the "Hide all LIKES notifications" switch', () => {
   it('shows the switch off by default on a YouTube tab, and lets the user change it', async () => {
     const { elements } = openPopup(createYouTubeTab());
     await waitForPopup(elements);
@@ -169,5 +171,22 @@ describe('popup: extension errors', () => {
 
     expect(elements.status.textContent).toBe('No extension errors.');
     expect(elements.clear.hidden).toBe(true);
+  });
+});
+
+describe('popup: the Star on GitHub link', () => {
+  const REPOSITORY_URL = 'https://github.com/FacundoSoler/hide-like-notifications-for-youtube';
+  const popupHtml = readFileSync(new URL('../src/popup/popup.html', import.meta.url), 'utf8');
+
+  it('opens the repository\'s main page in a new tab', () => {
+    const starLink = popupHtml.match(/<a id="star"[^>]*>/)[0];
+
+    expect(starLink).toContain(`href="${REPOSITORY_URL}"`);
+    expect(starLink).toContain('target="_blank"');
+    expect(starLink).toContain('rel="noopener"');
+  });
+
+  it('links to no other web address, so the inline icons load nothing (README privacy promise)', () => {
+    expect(popupHtml.match(/https?:\/\/[^"\s]+/g)).toEqual([REPOSITORY_URL]);
   });
 });

@@ -1,11 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "YouTube - Hide Like Notifications",
+  "name": "YouTube - Hide Likes Notifications",
   "version": "2.0.0",
   "description": "Hides the \"You got N likes\" notifications on YouTube and leaves them out of the bell count. Replies and comments stay.",
   "content_scripts": [
     {
-      "matches": ["https://www.youtube.com/*"],
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
       "js": [
         "services/logger.js",
         "services/storage.js",
@@ -18,8 +20,13 @@
       "world": "MAIN"
     },
     {
-      "matches": ["https://www.youtube.com/*"],
-      "js": ["bridge/error-relay.js", "bridge/settings-relay.js"],
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "bridge/error-relay.js",
+        "bridge/settings-relay.js"
+      ],
       "run_at": "document_start"
     }
   ],
@@ -28,6 +35,12 @@
   },
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "Hide Like Notifications for YouTube"
+    "default_title": "Hide Likes Notifications for YouTube"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
   }
 }

@@ -1,4 +1,4 @@
-// The extension's popup: the "Hide like notifications" toggle, how many extension errors were saved,
+// The extension's popup: the "Hide all LIKES notifications" toggle, how many extension errors were saved,
 // a Report button and a Clear button. The error lines themselves only appear in the bug report,
 // where the user reviews them before submitting.
 

@@ -1,4 +1,4 @@
-// Issue #7: the popup's "Hide like notifications" toggle is saved in youtube.com's localStorage
+// Issue #7: the popup's "Hide all LIKES notifications" toggle is saved in youtube.com's localStorage
 // through bridge/settings-relay.js, so services/storage.js can read it without any Chrome permission.
 
 import { readFileSync } from 'node:fs';

@@ -5,7 +5,7 @@
 
   const LAST_BELL_OPEN_TIME_KEY = 'yt-hln:lastOpenedAt'; // milliseconds since epoch
   const BELL_COUNT_KEY = 'yt-hln:count'; // the last bell number the extension showed
-  // The popup's "Hide like notifications" toggle, saved by bridge/settings-relay.js. Keep both names identical.
+  // The popup's "Hide all LIKES notifications" toggle, saved by bridge/settings-relay.js. Keep both names identical.
   const HIDE_LIKES_KEY = 'yt-hln:hideLikes'; // "on" or "off"; missing means off, the default
   const HIDE_LIKES_ON = 'on';
 

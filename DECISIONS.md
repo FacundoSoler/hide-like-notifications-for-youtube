@@ -324,3 +324,9 @@ up implementation and code paths branching becomes more transparent and easy to 
 **Date:** 2026-12-03 · **Status:** Accepted (supersedes D-039)
 **Decision:** no "Hide all like notifications" item in YouTube's ⋮ notification menus. The popup's **Hide like notifications** switch (D-038) stays the single entry point. PR #29 was closed without merging, including its shared notification-list walker refactor.
 **Why:** after testing it, the maintainer decided it does more harm than good. The item copied YouTube's own "Hide this notification" design, so users couldn't tell who owns it, and YouTube likely wouldn't welcome it. Each click also sent YouTube's server a request with our made-up token, which it rejected with a 400, because YouTube sends that request outside `window.fetch`; catching it would mean wrapping `XMLHttpRequest` as well. And it duplicated the popup switch, which works. In the maintainer's words: "Let's just go back one step with it and stick to that centric one popup option." The walker refactor was dropped too, since without #6 it only removes two copies (D-018).
+
+
+## D-042 · Names: "Hide Likes Notifications for YouTube" and the "Hide all LIKES notifications" switch
+**Date:** 2026-12-03 · **Status:** Accepted
+**Decision:** the maintainer renamed the extension in `manifest.json` ("YouTube - Hide Likes Notifications") and the popup ("Hide Likes Notifications for YouTube"), and the popup switch to **Hide all LIKES notifications**. The README, the toolbar tooltip and code comments follow. The GitHub repo keeps its name, `hide-like-notifications-for-youtube`, so links stay the same.
+**Why:** the maintainer's choice, made in PR #31, then: "update the README to the new names". D-038 and D-041 keep the old switch name, since old entries are never rewritten.
