@@ -92,7 +92,7 @@ All files are in `src/`.
 | `bridge/settings-relay.js` | Saves the popup's **Hide like notifications** switch in youtube.com's `localStorage`, where the page scripts read it. |
 | `bridge/error-relay.js` | Saves the extension's errors for the popup (the page scripts can't talk to the extension directly). |
 | `background/error-badge.js` | Shows a red **!** on the extension's icon while extension errors are saved. |
-| `popup/` | The popup: the **Hide like notifications** switch, the number of extension errors, **Report an issue on GitHub**, **Clear errors** and **Star on GitHub**. |
+| `popup/` | The popup: the **Hide like notifications** switch, **Star on GitHub**, the number of extension errors, **Report an issue on GitHub** and **Clear errors**. |
 
 The whole extension is a few hundred lines of plain JavaScript with no dependencies and no build step. You're encouraged to read it before installing.
 
