@@ -4,6 +4,8 @@ A small Chrome extension that hides the **"You got N likes"** notifications on Y
 
 Notifications that actually matter, such as **replies to your comments**, **new comments**, and uploads from channels you follow, stay exactly where they were.
 
+> **Disclaimer:** Features are turned off by default - explore the extension's Popup and Options page and enable the ones you need. After installation, reload all YouTube pages!
+
 > Not affiliated with, endorsed by, or connected to YouTube or Google in any way. "YouTube" is a trademark of Google LLC and is used here only to describe what this extension works with.
 
 ---
