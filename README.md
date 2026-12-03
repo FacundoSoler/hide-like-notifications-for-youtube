@@ -1,4 +1,4 @@
-# Hide Like Notifications for YouTube
+# Hide Likes Notifications for YouTube
 
 A small Chrome extension that hides the **"You got N likes"** notifications on YouTube and leaves them out of the number on the notification bell.
 
@@ -15,7 +15,7 @@ Notifications that actually matter, such as **replies to your comments**, **new 
 - **Removes like notifications from the bell menu.** Any notification YouTube marks as a "like" notification is removed before the list is shown. This works in any YouTube language.
 - **Corrects the bell number.** The red badge only counts notifications that are *not* likes. If you have 12 new notifications and 10 of them are likes, the badge shows 2.
 
-Both are **off by default**. Click the extension's icon on a YouTube tab and turn on **Hide like notifications**. While it's off, the extension leaves YouTube's notifications and bell number exactly as they are and makes no background requests.
+Both are **off by default**. Click the extension's icon on a YouTube tab and turn on **Hide all LIKES notifications**. While it's off, the extension leaves YouTube's notifications and bell number exactly as they are and makes no background requests.
 
 That's all. There's no options page, no account, and no tracking. Besides that one switch, the small popup only shows how many extension errors happened, with a button to report them, and a link to star the project on GitHub.
 
@@ -48,7 +48,7 @@ Four values in youtube.com's `localStorage`, on your computer only:
 | --- | --- |
 | `yt-hln:lastOpenedAt` | The time you last opened the notification bell |
 | `yt-hln:count` | The last bell number the extension calculated |
-| `yt-hln:hideLikes` | Whether **Hide like notifications** is turned on in the popup (`on` or `off`; missing means off) |
+| `yt-hln:hideLikes` | Whether **Hide all LIKES notifications** is turned on in the popup (`on` or `off`; missing means off) |
 | `yt-hln:errors` | The extension's last 20 errors (time and the `[YT-HLN]` error text), so you can report them. Emptied by **Clear errors** in the popup. |
 
 You can delete them at any time by clearing site data for youtube.com.
@@ -62,7 +62,7 @@ The extension isn't on the Chrome Web Store (yet), so you install it manually:
 3. Turn on **Developer mode** (top right corner).
 4. Click **Load unpacked** and select the unzipped `yt-hide-like-notifications` folder.
 5. Reload any open YouTube tabs.
-6. On a YouTube tab, click the extension's icon and turn on **Hide like notifications**. (Pin the extension from Chrome's puzzle-piece menu to keep the icon visible.)
+6. On a YouTube tab, click the extension's icon and turn on **Hide all LIKES notifications**. (Pin the extension from Chrome's puzzle-piece menu to keep the icon visible.)
 
 **Updating:** download the new release, replace the old folder, then click the reload icon on the extension's card in `chrome://extensions`.
 
@@ -70,9 +70,9 @@ The extension isn't on the Chrome Web Store (yet), so you install it manually:
 
 ## Known limitations
 
-- **It may affect your notification "seen" status on other devices** (only while **Hide like notifications** is on). To calculate the bell number, the extension loads your notification list in the background. YouTube may treat that as you having opened the bell, so the badge on your phone or other devices could clear without you opening it there.
+- **It may affect your notification "seen" status on other devices** (only while **Hide all LIKES notifications** is on). To calculate the bell number, the extension loads your notification list in the background. YouTube may treat that as you having opened the bell, so the badge on your phone or other devices could clear without you opening it there.
 - **Opening the bell on another device isn't detected.** If you check your notifications on your phone, the desktop badge may keep showing the old number until you open the bell on desktop once. It never shows more than YouTube's own number, though.
-- **The bell number may not update while a page stays open** if YouTube changes the badge without asking its server for a new count. Reloading the page fixes it. The same applies right after turning **Hide like notifications** on or off: it takes effect the next time the bell updates or you open it.
+- **The bell number may not update while a page stays open** if YouTube changes the badge without asking its server for a new count. Reloading the page fixes it. The same applies right after turning **Hide all LIKES notifications** on or off: it takes effect the next time the bell updates or you open it.
 - **YouTube changes its site often.** If YouTube changes how notifications work, the extension may stop working until it's updated. If anything goes wrong, YouTube's original notifications and bell number come through unchanged, and the extension logs an error (see Troubleshooting). The extension never blocks or breaks the page: if loading your notification list takes longer than 5 seconds, it gives up and YouTube's own bell number is shown.
 - **Desktop Chrome only** (`www.youtube.com`). Not the YouTube mobile site or apps.
 
@@ -89,10 +89,10 @@ All files are in `src/`.
 | `services/youtube-api.js` | Loads your notification list from youtube.com, the same request the bell makes. |
 | `services/storage.js` | Saves the bell values and reads the switch listed under "What gets stored". |
 | `services/logger.js` | Writes the `[YT-HLN]` lines to the DevTools console, and passes errors on to the popup. |
-| `bridge/settings-relay.js` | Saves the popup's **Hide like notifications** switch in youtube.com's `localStorage`, where the page scripts read it. |
+| `bridge/settings-relay.js` | Saves the popup's **Hide all LIKES notifications** switch in youtube.com's `localStorage`, where the page scripts read it. |
 | `bridge/error-relay.js` | Saves the extension's errors for the popup (the page scripts can't talk to the extension directly). |
 | `background/error-badge.js` | Shows a red **!** on the extension's icon while extension errors are saved. |
-| `popup/` | The popup: the **Hide like notifications** switch, **Star on GitHub**, the number of extension errors, **Report an issue on GitHub** and **Clear errors**. |
+| `popup/` | The popup: the **Hide all LIKES notifications** switch, **Star on GitHub**, the number of extension errors, **Report an issue on GitHub** and **Clear errors**. |
 
 The whole extension is a few hundred lines of plain JavaScript with no dependencies and no build step. You're encouraged to read it before installing.
 

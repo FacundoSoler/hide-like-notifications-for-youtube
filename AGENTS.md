@@ -126,7 +126,7 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   `yt-hln:hideLikes` (read there, saved by `bridge/settings-relay.js`) and `yt-hln:errors` (`bridge/error-relay.js`,
   which can't reach `storage.js`). The README documents all four keys,
   so update its table if they change.
-- **"Hide like notifications" is off by default** (#7, D-038): `yt-hln:hideLikes` = `on`/`off`, missing = off. The popup asks
+- **"Hide all LIKES notifications" is off by default** (#7, D-038): `yt-hln:hideLikes` = `on`/`off`, missing = off. The popup asks
   `bridge/settings-relay.js` to save it (the popup can't reach youtube.com's `localStorage`); `storage.isHidingLikesOn()` reads it.
   While off, both handlers return YouTube's response untouched and no background request is made, but bell opens and
   YouTube's own number (`followYouTubeCount`) are still saved, so the count is right once it's turned on. The key name is duplicated in `storage.js` and `settings-relay.js`.
@@ -141,9 +141,9 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
 - **The README is a privacy promise.** It says: no `permissions`, requests only to youtube.com, nothing
   stored beyond the four keys, no cookies read, no data sent anywhere. Any change that alters one of those (for example
   `chrome.storage`, which needs the `storage` permission) must update the README in the same commit.
-- **Name mismatch:** `manifest.json` says "YouTube - Hide Likes Notifications", the popup title
-  "Hide Likes Notifications for YouTube". The README and repo say "Hide Like Notifications for YouTube".
-  The final name is undecided. Don't rename anything without asking.
+- **Names** (D-042): the README, popup title and toolbar tooltip say "Hide Likes Notifications for YouTube";
+  `manifest.json`'s `name` says "YouTube - Hide Likes Notifications". The repo is still `hide-like-notifications-for-youtube`.
+  Don't rename anything without asking.
 - **Stale install step:** the README's install steps say to select a `yt-hide-like-notifications` folder.
   The release zip should hold the contents of `src/`.
 

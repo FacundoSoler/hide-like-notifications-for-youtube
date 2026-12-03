@@ -1,4 +1,4 @@
-// Reads and saves the popup's "Hide like notifications" toggle for the extension's page scripts.
+// Reads and saves the popup's "Hide all LIKES notifications" toggle for the extension's page scripts.
 // The popup can't reach youtube.com's localStorage, so it asks this script, which runs next to the page
 // in Chrome's isolated world and shares the page's localStorage. services/storage.js reads the same key.
 
@@ -24,7 +24,7 @@
     try {
       return localStorage.getItem(HIDE_LIKES_KEY) === HIDE_LIKES_ON;
     } catch (error) {
-      console.error('[YT-HLN] could not read the "Hide like notifications" setting:', error);
+      console.error('[YT-HLN] could not read the "Hide all LIKES notifications" setting:', error);
       return false;
     }
   }
@@ -34,7 +34,7 @@
     try {
       localStorage.setItem(HIDE_LIKES_KEY, isOn ? HIDE_LIKES_ON : HIDE_LIKES_OFF);
     } catch (error) {
-      console.error('[YT-HLN] could not save the "Hide like notifications" setting:', error);
+      console.error('[YT-HLN] could not save the "Hide all LIKES notifications" setting:', error);
     }
     return isHidingLikesOn();
   }

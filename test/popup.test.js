@@ -1,4 +1,4 @@
-// The popup: the "Hide like notifications" switch (#7), the extension errors with Report and Clear (#4)
+// The popup: the "Hide all LIKES notifications" switch (#7), the extension errors with Report and Clear (#4)
 // and the Star on GitHub link.
 // It runs popup/report-link.js and popup/popup.js against a fake popup page and a fake YouTube tab.
 
@@ -74,7 +74,7 @@ async function waitForPopup(elements) {
   await vi.waitFor(() => expect(elements.status.textContent).not.toBe(''));
 }
 
-describe('popup: the "Hide like notifications" switch', () => {
+describe('popup: the "Hide all LIKES notifications" switch', () => {
   it('shows the switch off by default on a YouTube tab, and lets the user change it', async () => {
     const { elements } = openPopup(createYouTubeTab());
     await waitForPopup(elements);
