@@ -307,8 +307,8 @@ up implementation and code paths branching becomes more transparent and easy to 
 
 ## D-038 · Issue #7: "Hide like notifications" is a popup switch, off by default, saved in youtube.com's localStorage
 **Date:** 2026-12-03 · **Status:** Accepted
-**Decision:** the popup has one switch, **Hide like notifications**, off by default. It's saved as `yt-hln:hideLikes` (`on`/`off`) in youtube.com's `localStorage` through `bridge/settings-relay.js`, so no `storage` permission is needed (option A). While it's off, the extension passes YouTube's notification list and bell number through untouched and makes no background request, but still saves bell opens so the count is right once it's turned on. The README disclaimer drops "Options page" (there is none).
-**Why:** the maintainer wants users to find the option and turn it on themselves, which is also friendlier to YouTube's default behaviour. Option A keeps the "no permissions" promise and lets #6's in-page menu option turn the same setting on. Trade-off: the switch only works while a YouTube tab is the active tab.
+**Decision:** the popup has one switch, **Hide like notifications**, off by default. It's saved as `yt-hln:hideLikes` (`on`/`off`) in youtube.com's `localStorage` through `bridge/settings-relay.js`, instead of `chrome.storage`, which would need the `storage` permission. While it's off, the extension passes YouTube's notification list and bell number through untouched and makes no background request, but still saves bell opens, and saves YouTube's own number as the bell count, so the count is right once it's turned on. The README disclaimer drops "Options page" (there is none).
+**Why:** the maintainer wants users to find the option and turn it on themselves, which is also friendlier to YouTube's default behaviour. youtube.com's `localStorage` keeps the "no permissions" promise and lets #6's in-page menu option turn the same setting on. Trade-off: the switch only works while a YouTube tab is the active tab.
 
 ## D-039 · Issue #6: the ⋮ menu option is added through YouTube's data, and is simply left out if that data changes
 **Date:** 2026-12-03 · **Status:** Accepted

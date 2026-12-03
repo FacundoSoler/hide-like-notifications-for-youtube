@@ -128,8 +128,8 @@ These rules also live in `.github/copilot-instructions.md`. Keep both in sync.
   so update its table if they change.
 - **"Hide like notifications" is off by default** (#7, D-038): `yt-hln:hideLikes` = `on`/`off`, missing = off. The popup asks
   `bridge/settings-relay.js` to save it (the popup can't reach youtube.com's `localStorage`); `storage.isHidingLikesOn()` reads it.
-  While off, both handlers return YouTube's response untouched and no background request is made, but bell opens are still
-  saved so the count is right once it's turned on. The key name is duplicated in `storage.js` and `settings-relay.js`.
+  While off, both handlers return YouTube's response untouched and no background request is made, but bell opens and
+  YouTube's own number (`followYouTubeCount`) are still saved, so the count is right once it's turned on. The key name is duplicated in `storage.js` and `settings-relay.js`.
 
 ## Gotchas
 

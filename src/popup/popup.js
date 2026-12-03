@@ -60,6 +60,7 @@
   }
 
   async function changeHideLikes(event) {
+    event.target.disabled = true;
     const isHidingLikes = await askYouTubeTab({ type: 'set-hide-likes', isOn: event.target.checked });
     showHideLikesSetting(isHidingLikes);
   }

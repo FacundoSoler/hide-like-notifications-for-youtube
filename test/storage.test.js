@@ -116,10 +116,13 @@ describe('isHidingLikesOn: the popup toggle', () => {
     expect(storage.isHidingLikesOn()).toBe(false);
   });
 
-  it('is on only when "on" is saved', () => {
-    expect(loadStorage(createLocalStorage({ [HIDE_LIKES_KEY]: 'on' })).storage.isHidingLikesOn()).toBe(true);
-    expect(loadStorage(createLocalStorage({ [HIDE_LIKES_KEY]: 'off' })).storage.isHidingLikesOn()).toBe(false);
-    expect(loadStorage(createLocalStorage({ [HIDE_LIKES_KEY]: 'yes' })).storage.isHidingLikesOn()).toBe(false);
+  it.each([['on', true], ['off', false], ['yes', false]])('is on only when "on" is saved (saved: %s)', (
+    savedSetting,
+    isOn,
+  ) => {
+    const { storage } = loadStorage(createLocalStorage({ [HIDE_LIKES_KEY]: savedSetting }));
+
+    expect(storage.isHidingLikesOn()).toBe(isOn);
   });
 
   it('counts as off, and logs, when localStorage can\'t be read', () => {

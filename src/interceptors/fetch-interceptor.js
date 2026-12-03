@@ -13,7 +13,7 @@
 
   const { containsNotifications, isBellListOpened, findUnseenCountAction, removeLikes } =
     window.hideLikeNotifications.notificationsParser;
-  const { computeBellCount, markBellAsOpened } = window.hideLikeNotifications.bellCounter;
+  const { computeBellCount, markBellAsOpened, followYouTubeCount } = window.hideLikeNotifications.bellCounter;
   const { rememberYouTubeHeaders } = window.hideLikeNotifications.youtubeApi;
   const { isHidingLikesOn } = window.hideLikeNotifications.storage;
   const { log, logWarning, logError } = window.hideLikeNotifications.logger;
@@ -57,9 +57,6 @@
   }
 
   async function handleUnseenCountResponse(youtubeResponse) {
-    // While hiding is off, YouTube's own number is shown and no background request is made.
-    if (!isHidingLikesOn()) return youtubeResponse;
-
     const responseBody = await youtubeResponse.clone().json();
     const unseenCountAction = findUnseenCountAction(responseBody);
     if (!unseenCountAction) {
@@ -68,6 +65,11 @@
     }
 
     const youtubeUnseenCount = unseenCountAction.unseenCount;
+    if (!isHidingLikesOn()) {
+      followYouTubeCount(youtubeUnseenCount);
+      return youtubeResponse;
+    }
+
     const bellCount = await computeBellCount(youtubeUnseenCount);
     log(`bell: YouTube says ${youtubeUnseenCount}, showing ${bellCount}`);
     unseenCountAction.unseenCount = bellCount;

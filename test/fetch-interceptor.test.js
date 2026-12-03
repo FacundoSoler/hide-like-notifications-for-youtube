@@ -378,8 +378,10 @@ describe('when "Hide like notifications" is off (the default)', () => {
     localStorage.setItem('yt-hln:hideLikes', savedSetting);
   }
 
-  it.each(HIDING_OFF_STATES)('hands YouTube its own bell number with no background request (%s)', async (stateName,
-    savedSetting) => {
+  it.each(HIDING_OFF_STATES)('hands YouTube its own bell number with no background request (%s)', async (
+    _stateName,
+    savedSetting,
+  ) => {
     const youtube = createFakeYouTube({ unseenCount: 4 });
     saveHideLikesSetting(youtube.localStorage, savedSetting);
 
@@ -387,7 +389,31 @@ describe('when "Hide like notifications" is off (the default)', () => {
 
     expect(await readUnseenCount(response)).toBe(4);
     expect(youtube.backgroundRequests).toHaveLength(0);
-    expect(youtube.localStorage.getItem('yt-hln:count')).toBeNull();
+  });
+
+  it('saves YouTube\'s number, so an old number of ours doesn\'t come back when hiding is turned on again', async () => {
+    const youtube = createFakeYouTube({
+      unseenCount: 0,
+      storedEntries: { 'yt-hln:hideLikes': 'off', 'yt-hln:lastOpenedAt': '1000', 'yt-hln:count': '3' },
+    });
+    await youtube.getUnseenCount();
+
+    youtube.localStorage.setItem('yt-hln:hideLikes', 'on');
+
+    expect(await readUnseenCount(await youtube.getUnseenCount())).toBe(0);
+  });
+
+  it('goes back to YouTube\'s own number on the next request after hiding is turned off', async () => {
+    const youtube = createFakeYouTube({
+      unseenCount: 2,
+      storedEntries: { 'yt-hln:lastOpenedAt': '1000' },
+      notificationPages: [[{ sentAt: 2000, isLike: true }, { sentAt: 3000 }]],
+    });
+    expect(await readUnseenCount(await youtube.getUnseenCount())).toBe(1);
+
+    youtube.localStorage.setItem('yt-hln:hideLikes', 'off');
+
+    expect(await readUnseenCount(await youtube.getUnseenCount())).toBe(2);
   });
 
   it('hands YouTube its own notification list, likes included, as the same response object', async () => {

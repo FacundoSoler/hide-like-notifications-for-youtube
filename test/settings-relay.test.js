@@ -1,6 +1,7 @@
 // Issue #7: the popup's "Hide like notifications" toggle is saved in youtube.com's localStorage
 // through bridge/settings-relay.js, so services/storage.js can read it without any Chrome permission.
 
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createChromeApi, createLocalStorage, runScript } from './helpers/load-extension.js';
 
@@ -47,8 +48,7 @@ describe('bridge/settings-relay.js', () => {
     expect(localStorage.getItem(HIDE_LIKES_KEY)).toBe('off');
   });
 
-  it('uses the same key and value that services/storage.js reads', async () => {
-    const { readFileSync } = await import('node:fs');
+  it('uses the same key and value that services/storage.js reads', () => {
     const storageSource = readFileSync(new URL('../src/services/storage.js', import.meta.url), 'utf8');
 
     expect(storageSource).toContain(`'${HIDE_LIKES_KEY}'`);
@@ -76,5 +76,16 @@ describe('bridge/settings-relay.js', () => {
     const { chrome } = loadSettingsRelay();
 
     expect(chrome.deliverMessage({ type: 'get-saved-errors' })).toEqual([]);
+  });
+
+  it('shares the tab with the error relay: every popup request gets exactly one answer', () => {
+    const chrome = createChromeApi();
+    const localStorage = createLocalStorage();
+    runScript('bridge/error-relay.js', { window: new EventTarget(), chrome, localStorage });
+    runScript('bridge/settings-relay.js', { chrome, localStorage });
+
+    for (const type of ['get-hide-likes', 'set-hide-likes', 'get-saved-errors', 'clear-saved-errors']) {
+      expect(chrome.deliverMessage({ type, isOn: true }), type).toHaveLength(1);
+    }
   });
 });

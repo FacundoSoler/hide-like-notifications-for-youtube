@@ -104,6 +104,12 @@
     return oldestSentAt - 1;
   }
 
+  // While hiding is off, YouTube's number is shown and we make no background request, so a 0 from YouTube is real
+  // (e.g. read on the phone). Saving it keeps an old number of ours from coming back when hiding is turned on.
+  function followYouTubeCount(youtubeUnseenCount) {
+    saveBellCount(youtubeUnseenCount);
+  }
+
   function markBellAsOpened() {
     // Everything up to now counts as seen.
     saveLastBellOpenTime(Date.now());
@@ -111,5 +117,5 @@
     log('bell opened: count reset');
   }
 
-  window.hideLikeNotifications.bellCounter = { computeBellCount, markBellAsOpened };
+  window.hideLikeNotifications.bellCounter = { computeBellCount, markBellAsOpened, followYouTubeCount };
 })();

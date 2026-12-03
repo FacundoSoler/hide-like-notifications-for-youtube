@@ -17,7 +17,7 @@ Notifications that actually matter, such as **replies to your comments**, **new 
 
 Both are **off by default**. Click the extension's icon on a YouTube tab and turn on **Hide like notifications**. While it's off, the extension leaves YouTube's notifications and bell number exactly as they are and makes no background requests.
 
-That's all. There's no settings page, no account, and no tracking. Besides that one switch, the small popup only shows how many extension errors happened, with a button to report them.
+That's all. There's no options page, no account, and no tracking. Besides that one switch, the small popup only shows how many extension errors happened, with a button to report them.
 
 ## What it does NOT do
 

@@ -14,8 +14,12 @@ export function readManifest() {
   return JSON.parse(readFileSync(new URL('manifest.json', SOURCE_FOLDER), 'utf8'));
 }
 
-export function loadExtension({ youtubeFetch, ytcfg = createYouTubeConfig(), localStorage = createLocalStorage(HIDING_LIKES_ON),
-  files = MANIFEST_FILES } = {}) {
+export function loadExtension({
+  youtubeFetch,
+  ytcfg = createYouTubeConfig(),
+  localStorage = createLocalStorage(HIDING_LIKES_ON),
+  files = MANIFEST_FILES,
+} = {}) {
   const page = Object.assign(new EventTarget(), { fetch: youtubeFetch, ytcfg });
   const loadErrors = [];
 
